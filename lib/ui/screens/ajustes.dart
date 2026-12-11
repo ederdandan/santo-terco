@@ -81,10 +81,14 @@ class _AjustesScreenState extends State<AjustesScreen> {
               ),
               ListTile(
                 title: const Text('Notificações'),
-                subtitle:
-                    const Text('Permite a notificação do terço em andamento'),
+                subtitle: const Text(
+                    'Necessária para a notificação "Terço em andamento" '
+                    'e para o volume com a tela apagada'),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => openAppSettings(),
+                onTap: () async {
+                  final status = await Permission.notification.request();
+                  if (!status.isGranted) await openAppSettings();
+                },
               ),
             ]),
             _grupo(context, 'IMAGENS DOS MISTÉRIOS', [

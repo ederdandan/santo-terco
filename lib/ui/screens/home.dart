@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../../data/repository.dart';
 import '../../engine/liturgia.dart';
 import '../../engine/terco.dart';
@@ -268,10 +269,58 @@ class _HomeScreenState extends State<HomeScreen> {
     return '$nome · passo $passo de $total · $quando, $hora';
   }
 
+  /// Pré-requisitos para o volume funcionar com a tela apagada:
+  /// permissão de notificações (a notificação "Terço em andamento" é o
+  /// que mantém o serviço vivo) e, no modo volume, isenção da
+  /// otimização de bateria (sem ela, POCO/Xiaomi mata o serviço com a
+  /// tela apagada e as teclas param de chegar).
+  Future<void> _prepararTelaApagada(
+      BuildContext context, ModoOracao modo) async {
+    try {
+      final status = await Permission.notification.status;
+      if (status.isDenied) {
+        await Permission.notification.request();
+      }
+    } catch (_) {}
+    if (modo != ModoOracao.volume) return;
+    try {
+      if (await VolumeCanal.bateriaIsenta()) return;
+    } catch (_) {
+      return;
+    }
+    if (!context.mounted) return;
+    final permitir = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Rezar com a tela apagada'),
+        content: const Text(
+            'Para os botões de volume avançarem as contas com a tela '
+            'apagada e o celular no bolso, o Android precisa deixar o '
+            'Santo Terço rodando em segundo plano. Sem essa permissão, '
+            'o celular (principalmente Xiaomi/POCO) encerra o app e o '
+            'volume para de funcionar.\n\n'
+            'Na próxima tela, toque em "Permitir".'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Agora não')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Permitir')),
+        ],
+      ),
+    );
+    if (permitir == true) {
+      await VolumeCanal.pedirIsencaoBateria();
+    }
+  }
+
   Future<void> _continuar(BuildContext context) async {
     final p = _progresso!;
     final tipo = TipoTerco.values[p['tipo'] as int];
     final modo = ModoOracao.values[p['modo'] as int];
+    await _prepararTelaApagada(context, modo);
+    if (!context.mounted) return;
     await TercoController.instance.iniciar(
       tipo: tipo,
       grupo: p['grupo'] as String,
@@ -296,6 +345,8 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (_) => _FolhaModo(tipo: tipo, grupo: grupo),
     );
     if (modo == null || !context.mounted) return;
+    await _prepararTelaApagada(context, modo);
+    if (!context.mounted) return;
     await TercoController.instance
         .iniciar(tipo: tipo, grupo: grupo, modo: modo);
     await VolumeCanal.setAtivo(true);
