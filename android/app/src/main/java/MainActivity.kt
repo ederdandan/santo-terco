@@ -7,7 +7,7 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.KeyEvent
-import io.flutter.embedding.android.FlutterActivity
+import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
@@ -20,8 +20,12 @@ import io.flutter.plugin.common.MethodChannel
  * comportamento normal. Com a tela apagada, o volume chega pelo
  * MediaSession do audio_service (volume remoto); esta Activity cobre o
  * caso da tela acesa.
+ *
+ * Estende AudioServiceActivity (audio_service 0.18.19) para compartilhar
+ * o FlutterEngine com o service de mídia; a interceptação de volume
+ * continua aqui.
  */
-class MainActivity : FlutterActivity() {
+class MainActivity : AudioServiceActivity() {
     private var tercoAtivo = false
     private var canal: MethodChannel? = null
 

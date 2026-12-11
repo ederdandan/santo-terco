@@ -51,9 +51,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: cores.dourado,
                         fontWeight: FontWeight.w600)),
                 const SizedBox(width: 10),
-                Text('Santo Terço',
-                    style: Theme.of(context).textTheme.headlineMedium),
-                const Spacer(),
+                Expanded(
+                  child: Text('Santo Terço',
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.headlineMedium),
+                ),
                 IconButton(
                   icon: const Icon(Icons.settings_outlined),
                   onPressed: () async {
@@ -64,13 +66,14 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 _Badge(
                     texto: nomeDiaSemana(hoje),
                     preenchido: true,
                     cores: cores),
-                const SizedBox(width: 8),
                 _Badge(
                     texto: 'Tempo ${nomeTempo(tempo)}',
                     preenchido: false,
