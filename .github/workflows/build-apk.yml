@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"  # lint do AGP atual usa List.removeLast (Java 21); com 17 o lintVital quebra
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -41,8 +41,11 @@ jobs:
           name: santo-terco-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+      - name: Nomear APK da release
+        if: startsWith(github.ref, 'refs/tags/')
+        run: cp build/app/outputs/flutter-apk/app-release.apk "santo-terco-${GITHUB_REF_NAME}.apk"
       - name: Release com tag
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: build/app/outputs/flutter-apk/app-release.apk
+          files: santo-terco-*.apk
