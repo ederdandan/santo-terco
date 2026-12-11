@@ -51,13 +51,17 @@ class _RosarioScreenState extends State<RosarioScreen> {
                   onPressed: () => Navigator.pop(context),
                 ),
                 Expanded(
-                  child: Text('Rosário completo',
-                      style: Theme.of(context).textTheme.headlineMedium),
+                  child: Text(
+                    'Rosário completo',
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
                 ),
               ],
             ),
-            Text('Uma só oração, em sequência',
-                style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              'Uma só oração, em sequência',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             const SizedBox(height: 16),
             Container(
               decoration: BoxDecoration(
@@ -100,14 +104,17 @@ class _RosarioScreenState extends State<RosarioScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                      'Mistérios ${nomeGrupoPt(_grupos[i])}',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleMedium),
-                                  Text(_resumos[_grupos[i]] ?? '',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall),
+                                    'Mistérios ${nomeGrupoPt(_grupos[i])}',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleMedium,
+                                  ),
+                                  Text(
+                                    _resumos[_grupos[i]] ?? '',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
+                                  ),
                                 ],
                               ),
                             ),
@@ -118,8 +125,9 @@ class _RosarioScreenState extends State<RosarioScreen> {
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
                         child: Text(
-                            'No de 4 terços, os Luminosos entram entre os Gozosos e os Dolorosos, na ordem da vida de Jesus.',
-                            style: Theme.of(context).textTheme.bodySmall),
+                          'No de 4 terços, os Luminosos entram entre os Gozosos e os Dolorosos, na ordem da vida de Jesus.',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       ),
                   ],
                 ),
@@ -132,22 +140,26 @@ class _RosarioScreenState extends State<RosarioScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Como fica durante a oração',
-                        style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      'Como fica durante a oração',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     const SizedBox(height: 12),
-                    BarrasProgresso(
-                        total: _tercos * 5, atual: 6, cores: cores),
+                    BarrasProgresso(total: _tercos * 5, atual: 6, cores: cores),
                     const SizedBox(height: 8),
                     Text(
-                        '${_tercos * 5} barrinhas, uma por mistério. A abertura (Creio, Pai-Nosso, 3 Ave-Marias) é rezada uma vez só, no começo, e a Salve-Rainha uma vez só, no fim. Entre um terço e outro, o app pausa e anuncia o próximo conjunto — Volume+ continua quando você quiser.',
-                        style: Theme.of(context).textTheme.bodyMedium),
+                      '${_tercos * 5} barrinhas, uma por mistério. A abertura (Creio, Pai-Nosso, 3 Ave-Marias) é rezada uma vez só, no começo, e a Salve-Rainha uma vez só, no fim. Entre um terço e outro, o app pausa e anuncia o próximo conjunto — Volume+ continua quando você quiser.',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
                     const SizedBox(height: 8),
                     Text(
-                        '$passos passos · $aveMarias Ave-Marias · cerca de $minutos min',
-                        style: TextStyle(
-                            fontFamily: 'Inter',
-                            fontWeight: FontWeight.w600,
-                            color: cores.douradoTextoPequeno)),
+                      '$passos passos · $aveMarias Ave-Marias · cerca de $minutos min',
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontWeight: FontWeight.w600,
+                        color: cores.douradoTextoPequeno,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -159,12 +171,15 @@ class _RosarioScreenState extends State<RosarioScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Pode pausar e continuar',
-                        style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      'Pode pausar e continuar',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     const SizedBox(height: 6),
                     Text(
-                        'Saiu no meio? Na tela inicial aparece "Continuar de onde parou", e o volume com a tela apagada funciona igual, do começo ao fim. Sair nunca apaga o progresso.',
-                        style: Theme.of(context).textTheme.bodyMedium),
+                      'Saiu no meio? Na tela inicial aparece "Continuar de onde parou", e o volume com a tela apagada funciona igual, do começo ao fim. Sair nunca apaga o progresso.',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
                   ],
                 ),
               ),
@@ -219,21 +234,25 @@ class _RosarioScreenState extends State<RosarioScreen> {
           ),
           child: Column(
             children: [
-              Text('$tercos terços',
-                  style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: selecionado
-                          ? const Color(0xFFF9F5EB)
-                          : cores.primaria)),
-              Text(legenda,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 12,
-                      color: selecionado
-                          ? const Color(0xFFF9F5EB)
-                          : cores.textoSecundario)),
+              Text(
+                '$tercos terços',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: selecionado ? corSobrePrimaria(cores) : cores.primaria,
+                ),
+              ),
+              Text(
+                legenda,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: selecionado
+                      ? corSobrePrimaria(cores)
+                      : cores.textoSecundario,
+                ),
+              ),
             ],
           ),
         ),

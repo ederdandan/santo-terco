@@ -24,8 +24,171 @@ class CoresScope extends StatelessWidget {
   final Widget child;
   const CoresScope({super.key, required this.cores, required this.child});
   @override
-  Widget build(BuildContext context) =>
-      _CoresScope(cores: cores, child: child);
+  Widget build(BuildContext context) => _CoresScope(cores: cores, child: child);
+}
+
+/// Ícone desenhado de cada devoção (Material, traço fino) — nada de
+/// emoji colorido destoando do bordô/dourado/pergaminho (v1.2.1).
+IconData iconeDevocao(String id) {
+  switch (id) {
+    case 'misericordia':
+      return Icons.favorite_border;
+    case 'lagrimas':
+      return Icons.water_drop_outlined;
+    case 'sao_miguel':
+      return Icons.shield_outlined;
+    case 'sao_jose':
+      return Icons.carpenter_outlined;
+    case 'santa_teresinha':
+      return Icons.local_florist_outlined;
+    case 'espirito_santo':
+      return Icons.air;
+    case 'livre':
+      return Icons.menu_book_outlined;
+    default:
+      return Icons.church_outlined;
+  }
+}
+
+/// Ícone de devoção dentro de um medalhão dourado, tamanho consistente.
+class IconeDevocao extends StatelessWidget {
+  final String devocaoId;
+  final AppCores cores;
+  final double tamanho;
+  const IconeDevocao({
+    super.key,
+    required this.devocaoId,
+    required this.cores,
+    this.tamanho = 40,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: tamanho,
+      height: tamanho,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: cores.fundo,
+        border: Border.all(color: cores.dourado),
+      ),
+      child: Icon(
+        iconeDevocao(devocaoId),
+        size: tamanho * 0.55,
+        color: cores.douradoTextoPequeno,
+      ),
+    );
+  }
+}
+
+/// Cartão de sequência redesenhado (v1.2.1): numeral em Inter tabular
+/// (o "0" em Cormorant parecia a letra "o"), rótulo numa linha e os
+/// círculos da semana em largura inteira, sem espremer.
+class CartaoSequencia extends StatelessWidget {
+  final int diasSeguidos;
+  final int totalTercos;
+  final bool Function(DateTime) rezouNoDia;
+  final AppCores cores;
+  final VoidCallback? onTap;
+  const CartaoSequencia({
+    super.key,
+    required this.diasSeguidos,
+    required this.totalTercos,
+    required this.rezouNoDia,
+    required this.cores,
+    this.onTap,
+  });
+  @override
+  Widget build(BuildContext context) {
+    final hoje = DateTime.now();
+    const letras = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+    final conteudo = Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                '$diasSeguidos',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 32,
+                  fontWeight: FontWeight.w700,
+                  color: cores.texto,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  diasSeguidos == 1 ? 'dia seguido' : 'dias seguidos',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              Text(
+                '$totalTercos terços',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: List.generate(7, (i) {
+              final d = hoje.subtract(Duration(days: (hoje.weekday % 7) - i));
+              final rezou = rezouNoDia(d);
+              final ehHoje =
+                  d.year == hoje.year &&
+                  d.month == hoje.month &&
+                  d.day == hoje.day;
+              return Expanded(
+                child: Column(
+                  children: [
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: rezou ? cores.dourado : Colors.transparent,
+                        border: Border.all(
+                          color: ehHoje ? cores.primaria : cores.dourado,
+                          width: ehHoje ? 2 : 1,
+                        ),
+                      ),
+                      child: rezou
+                          ? Icon(Icons.check, size: 16, color: cores.fundo)
+                          : null,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      letras[i],
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: cores.textoSecundario,
+                        fontWeight: ehHoje
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ),
+        ],
+      ),
+    );
+    return Card(
+      child: onTap == null
+          ? conteudo
+          : InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: onTap,
+              child: conteudo,
+            ),
+    );
+  }
 }
 
 /// Medalhão desenhado (sol com cruz), usado no Início e na Conclusão.
@@ -46,13 +209,19 @@ class Medalhao extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Icon(Icons.wb_sunny_outlined,
-              size: tamanho * 0.62, color: cores.dourado),
-          Text('✝',
-              style: TextStyle(
-                  fontSize: tamanho * 0.34,
-                  color: cores.primaria,
-                  fontWeight: FontWeight.w600)),
+          Icon(
+            Icons.wb_sunny_outlined,
+            size: tamanho * 0.62,
+            color: cores.dourado,
+          ),
+          Text(
+            '✝',
+            style: TextStyle(
+              fontSize: tamanho * 0.34,
+              color: cores.primaria,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );
@@ -63,8 +232,11 @@ class Medalhao extends StatelessWidget {
 class BarrasDezenas extends StatelessWidget {
   final int dezenaAtual; // 0..5 (0 = fora das dezenas)
   final AppCores cores;
-  const BarrasDezenas(
-      {super.key, required this.dezenaAtual, required this.cores});
+  const BarrasDezenas({
+    super.key,
+    required this.dezenaAtual,
+    required this.cores,
+  });
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -81,8 +253,8 @@ class BarrasDezenas extends StatelessWidget {
             color: atual
                 ? cores.primaria
                 : feita
-                    ? cores.dourado
-                    : cores.borda,
+                ? cores.dourado
+                : cores.borda,
           ),
         );
       }),
@@ -96,8 +268,12 @@ class BarrasProgresso extends StatelessWidget {
   final int total;
   final int atual; // 1..total, 0 = fora das seções
   final AppCores cores;
-  const BarrasProgresso(
-      {super.key, required this.total, required this.atual, required this.cores});
+  const BarrasProgresso({
+    super.key,
+    required this.total,
+    required this.atual,
+    required this.cores,
+  });
   @override
   Widget build(BuildContext context) {
     if (total <= 0) return const SizedBox.shrink();
@@ -113,8 +289,8 @@ class BarrasProgresso extends StatelessWidget {
               color: n == atual
                   ? cores.primaria
                   : n < atual
-                      ? cores.dourado
-                      : cores.borda,
+                  ? cores.dourado
+                  : cores.borda,
             ),
           ),
         );
@@ -128,11 +304,12 @@ class SegmentosContas extends StatelessWidget {
   final int contaAtual;
   final int totalContas;
   final AppCores cores;
-  const SegmentosContas(
-      {super.key,
-      required this.contaAtual,
-      this.totalContas = 10,
-      required this.cores});
+  const SegmentosContas({
+    super.key,
+    required this.contaAtual,
+    this.totalContas = 10,
+    required this.cores,
+  });
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -149,8 +326,8 @@ class SegmentosContas extends StatelessWidget {
               color: atual
                   ? cores.primaria
                   : feita
-                      ? cores.dourado
-                      : cores.borda,
+                  ? cores.dourado
+                  : cores.borda,
             ),
           ),
         );
@@ -186,7 +363,7 @@ class ImagemMisterio extends StatelessWidget {
       child: Container(
         height: altura,
         width: double.infinity,
-        color: const Color(0xFFF1E7CF),
+        color: cores.fundo,
         child: imagem == null
             ? _placeholderGrande()
             : Stack(
@@ -197,12 +374,15 @@ class ImagemMisterio extends StatelessWidget {
                     fit: BoxFit.cover,
                     // Decodifica perto do tamanho exibido, não nos
                     // 1080px do arquivo (memória e fluidez, v1.2.0).
-                    cacheWidth: (MediaQuery.sizeOf(context).width *
-                            MediaQuery.devicePixelRatioOf(context))
-                        .round()
-                        .clamp(600, 1200),
+                    cacheWidth:
+                        (MediaQuery.sizeOf(context).width *
+                                MediaQuery.devicePixelRatioOf(context))
+                            .round()
+                            .clamp(600, 1200),
                     alignment: Alignment(
-                        imagem!.focalX * 2 - 1, imagem!.focalY * 2 - 1),
+                      imagem!.focalX * 2 - 1,
+                      imagem!.focalY * 2 - 1,
+                    ),
                     errorBuilder: (_, __, ___) => _placeholderGrande(),
                   ),
                   Positioned(
@@ -211,7 +391,9 @@ class ImagemMisterio extends StatelessWidget {
                     bottom: 0,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 8),
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
                       color: Colors.black.withValues(alpha: 0.72),
                       child: Row(
                         children: [
@@ -219,9 +401,10 @@ class ImagemMisterio extends StatelessWidget {
                             child: Text(
                               'Imagem ${indiceImagem + 1} de $totalImagens',
                               style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 13,
-                                  fontFamily: 'Inter'),
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontFamily: 'Inter',
+                              ),
                             ),
                           ),
                           Row(
@@ -229,8 +412,9 @@ class ImagemMisterio extends StatelessWidget {
                               return Container(
                                 width: i == indiceImagem ? 16 : 8,
                                 height: 8,
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 2),
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: 2,
+                                ),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(4),
                                   color: i == indiceImagem
@@ -254,7 +438,7 @@ class ImagemMisterio extends StatelessWidget {
 
   Widget _placeholderGrande() {
     return Container(
-      color: const Color(0xFFF1E7CF),
+      color: cores.fundo,
       alignment: Alignment.center,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -267,9 +451,10 @@ class ImagemMisterio extends StatelessWidget {
               tituloObra ?? 'Mistério',
               textAlign: TextAlign.center,
               style: TextStyle(
-                  fontFamily: 'Cormorant Garamond',
-                  fontSize: 20,
-                  color: cores.texto),
+                fontFamily: 'Cormorant Garamond',
+                fontSize: 20,
+                color: cores.texto,
+              ),
             ),
           ),
         ],
@@ -283,11 +468,18 @@ class BadgeModo extends StatelessWidget {
   final String texto;
   final AppCores cores;
   final VoidCallback? onTap;
-  const BadgeModo(
-      {super.key, required this.texto, required this.cores, this.onTap});
+  final IconData icone;
+  const BadgeModo({
+    super.key,
+    required this.texto,
+    required this.cores,
+    this.onTap,
+    this.icone = Icons.volume_up,
+  });
   @override
   Widget build(BuildContext context) {
     final pill = Container(
+      constraints: const BoxConstraints(minHeight: 44),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: cores.superficie,
@@ -297,19 +489,26 @@ class BadgeModo extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.volume_up, size: 16, color: cores.douradoTextoPequeno),
+          Icon(icone, size: 16, color: cores.douradoTextoPequeno),
           const SizedBox(width: 6),
-          Text(texto,
-              style: TextStyle(
-                  fontFamily: 'Inter',
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: cores.texto)),
+          Text(
+            texto,
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: cores.texto,
+            ),
+          ),
         ],
       ),
     );
     if (onTap == null) return pill;
-    return GestureDetector(onTap: onTap, child: pill);
+    return InkWell(
+      borderRadius: BorderRadius.circular(999),
+      onTap: onTap,
+      child: pill,
+    );
   }
 }
 
@@ -341,7 +540,8 @@ class RodapeTerco extends StatelessWidget {
               padding: EdgeInsets.zero,
               side: BorderSide(color: cores.borda),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
             child: Icon(Icons.chevron_left, color: cores.texto),
           ),
@@ -364,7 +564,8 @@ class RodapeTerco extends StatelessWidget {
               foregroundColor: cores.fundo,
               padding: EdgeInsets.zero,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
             child: const Icon(Icons.dark_mode),
           ),

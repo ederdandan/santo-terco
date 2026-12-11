@@ -42,7 +42,10 @@ class _HomeScreenState extends State<HomeScreen> {
     final cores = coresDe(context);
     final settings = Settings.instance;
     final hoje = DateTime.now();
-    final grupo = grupoDoDia(hoje, domingosPeloTempo: settings.domingosPeloTempo);
+    final grupo = grupoDoDia(
+      hoje,
+      domingosPeloTempo: settings.domingosPeloTempo,
+    );
     final tempo = tempoLiturgico(hoje);
     final misterios = Repository.instance.misteriosDoGrupo(grupo);
     final favoritas = [
@@ -57,16 +60,21 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Row(
               children: [
-                Text('✝',
-                    style: TextStyle(
-                        fontSize: 28,
-                        color: cores.dourado,
-                        fontWeight: FontWeight.w600)),
+                Text(
+                  '✝',
+                  style: TextStyle(
+                    fontSize: 28,
+                    color: cores.dourado,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 const SizedBox(width: 10),
                 Expanded(
-                  child: Text('Santo Terço',
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.headlineMedium),
+                  child: Text(
+                    'Santo Terço',
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.photo_library_outlined),
@@ -88,27 +96,39 @@ class _HomeScreenState extends State<HomeScreen> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                _Badge(texto: nomeDiaSemana(hoje), preenchido: true, cores: cores),
                 _Badge(
-                    texto: 'Tempo ${nomeTempo(tempo)}',
-                    preenchido: false,
-                    cores: cores),
+                  texto: nomeDiaSemana(hoje),
+                  preenchido: true,
+                  cores: cores,
+                ),
+                _Badge(
+                  texto: 'Tempo ${nomeTempo(tempo)}',
+                  preenchido: false,
+                  cores: cores,
+                ),
               ],
             ),
             if (_progresso != null) ...[
               const SizedBox(height: 16),
               Card(
-                color: const Color(0xFFF1E7CF),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: cores.primaria, width: 1.5),
+                ),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('CONTINUAR DE ONDE PAROU',
-                          style: Theme.of(context).textTheme.labelMedium),
+                      Text(
+                        'CONTINUAR DE ONDE PAROU',
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
                       const SizedBox(height: 6),
-                      Text(_descricaoProgresso(),
-                          style: Theme.of(context).textTheme.bodyMedium),
+                      Text(
+                        _descricaoProgresso(),
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
                       const SizedBox(height: 12),
                       SizedBox(
                         width: double.infinity,
@@ -139,16 +159,22 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('TERÇO DE HOJE',
-                                  style: Theme.of(context).textTheme.labelMedium),
-                              const SizedBox(height: 4),
-                              Text('Mistérios ${nomeGrupo(grupo)}',
-                                  style:
-                                      Theme.of(context).textTheme.headlineMedium),
+                              Text(
+                                'TERÇO DE HOJE',
+                                style: Theme.of(context).textTheme.labelMedium,
+                              ),
                               const SizedBox(height: 4),
                               Text(
-                                  '${misterios.length} mistérios · cerca de 20 min',
-                                  style: Theme.of(context).textTheme.bodySmall),
+                                'Mistérios ${nomeGrupo(grupo)}',
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.headlineMedium,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '${misterios.length} mistérios · cerca de 20 min',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
                             ],
                           ),
                         ),
@@ -159,10 +185,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       width: double.infinity,
                       child: ElevatedButton.icon(
                         onPressed: () async {
-                          await comecarOracao(context,
-                              tipo: TipoTerco.mariano,
-                              grupo: grupo,
-                              devocaoId: 'mariano');
+                          await comecarOracao(
+                            context,
+                            tipo: TipoTerco.mariano,
+                            grupo: grupo,
+                            devocaoId: 'mariano',
+                          );
                           await _depoisDeRezar();
                         },
                         icon: const Icon(Icons.play_arrow),
@@ -174,8 +202,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            Text('ROSÁRIO COMPLETO',
-                style: Theme.of(context).textTheme.labelMedium),
+            Text(
+              'ROSÁRIO COMPLETO',
+              style: Theme.of(context).textTheme.labelMedium,
+            ),
             const SizedBox(height: 12),
             Card(
               child: Padding(
@@ -183,12 +213,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Rezar o Rosário inteiro',
-                        style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      'Rezar o Rosário inteiro',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                     const SizedBox(height: 4),
                     Text(
-                        'Todos os mistérios em sequência, com pausa e continuação de onde parou.',
-                        style: Theme.of(context).textTheme.bodySmall),
+                      'Todos os mistérios em sequência, com pausa e continuação de onde parou.',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                     const SizedBox(height: 12),
                     Container(
                       decoration: BoxDecoration(
@@ -210,8 +243,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           await Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (_) => RosarioScreen(
-                                    tercosIniciais: _tercosRosario)),
+                              builder: (_) =>
+                                  RosarioScreen(tercosIniciais: _tercosRosario),
+                            ),
                           );
                           await _depoisDeRezar();
                         },
@@ -223,66 +257,17 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            Text('MINHAS DEVOÇÕES ★',
-                style: Theme.of(context).textTheme.labelMedium),
+            Text(
+              'MINHAS DEVOÇÕES ★',
+              style: Theme.of(context).textTheme.labelMedium,
+            ),
             const SizedBox(height: 12),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.9,
-              children: [
-                for (final d in favoritas)
-                  _DevocaoTile(
-                    devocao: d,
-                    cores: cores,
-                    onTap: () async {
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => DevocaoDetalheScreen(devocao: d)),
-                      );
-                      await _depoisDeRezar();
-                    },
-                    onPlay: () async {
-                      await comecarOracao(context,
-                          tipo: d.tipo,
-                          grupo: grupo,
-                          devocaoId: d.id,
-                          direto: true);
-                      await _depoisDeRezar();
-                    },
-                  ),
-                _VerTodasTile(
-                  cores: cores,
-                  onTap: () async {
-                    await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const DevocoesScreen()),
-                    );
-                    await _depoisDeRezar();
-                  },
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Card(
-              child: ListTile(
-                title: const Text('Trocar os mistérios'),
-                subtitle: const Text(
-                    'Gozosos · Luminosos · Dolorosos · Gloriosos'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _trocarMisterios(grupo),
-              ),
-            ),
+            _gradeDevocoes(cores, grupo, favoritas),
             const SizedBox(height: 16),
             Card(
               child: InkWell(
                 borderRadius: BorderRadius.circular(16),
-                onTap: () => Navigator.pushNamed(context, '/historico'),
+                onTap: () => _trocarMisterios(grupo),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
@@ -291,24 +276,103 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('${settings.sequenciaDias} dias seguidos',
-                                style:
-                                    Theme.of(context).textTheme.headlineMedium),
-                            Text('${settings.totalTercos} terços rezados',
-                                style: Theme.of(context).textTheme.bodySmall),
+                            Text(
+                              'Trocar os mistérios',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Gozosos · Luminosos\nDolorosos · Gloriosos',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
                           ],
                         ),
                       ),
-                      _Semana(cores: cores),
+                      const SizedBox(width: 12),
+                      Icon(Icons.chevron_right, color: cores.textoSecundario),
                     ],
                   ),
                 ),
               ),
             ),
+            const SizedBox(height: 16),
+            CartaoSequencia(
+              diasSeguidos: settings.sequenciaDias,
+              totalTercos: settings.totalTercos,
+              rezouNoDia: settings.rezouNoDia,
+              cores: cores,
+              onTap: () => Navigator.pushNamed(context, '/historico'),
+            ),
           ],
         ),
       ),
     );
+  }
+
+  /// Grade 2 colunas com altura pelo conteúdo (o GridView com
+  /// childAspectRatio fixo cortava o subtítulo dos cartões, v1.2.1).
+  Widget _gradeDevocoes(
+    AppCores cores,
+    String grupo,
+    List<DevocaoInfo> favoritas,
+  ) {
+    final tiles = <Widget>[
+      for (final d in favoritas)
+        _DevocaoTile(
+          devocao: d,
+          cores: cores,
+          onTap: () async {
+            await Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => DevocaoDetalheScreen(devocao: d),
+              ),
+            );
+            await _depoisDeRezar();
+          },
+          onPlay: () async {
+            await comecarOracao(
+              context,
+              tipo: d.tipo,
+              grupo: grupo,
+              devocaoId: d.id,
+              direto: true,
+            );
+            await _depoisDeRezar();
+          },
+        ),
+      _VerTodasTile(
+        cores: cores,
+        onTap: () async {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const DevocoesScreen()),
+          );
+          await _depoisDeRezar();
+        },
+      ),
+    ];
+    final linhas = <Widget>[];
+    for (var i = 0; i < tiles.length; i += 2) {
+      linhas.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: tiles[i]),
+              const SizedBox(width: 12),
+              Expanded(
+                child: i + 1 < tiles.length
+                    ? tiles[i + 1]
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (i + 2 < tiles.length) linhas.add(const SizedBox(height: 12));
+    }
+    return Column(children: linhas);
   }
 
   Widget _opcaoRosario(AppCores cores, int tercos, String legenda) {
@@ -317,7 +381,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: InkWell(
         onTap: () => setState(() => _tercosRosario = tercos),
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
           decoration: BoxDecoration(
             color: selecionado ? cores.primaria : cores.superficie,
             borderRadius: BorderRadius.horizontal(
@@ -327,21 +391,25 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           child: Column(
             children: [
-              Text('$tercos terços',
-                  style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: selecionado
-                          ? const Color(0xFFF9F5EB)
-                          : cores.primaria)),
-              Text(legenda,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 12,
-                      color: selecionado
-                          ? const Color(0xFFF9F5EB)
-                          : cores.textoSecundario)),
+              Text(
+                '$tercos terços',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: selecionado ? corSobrePrimaria(cores) : cores.primaria,
+                ),
+              ),
+              Text(
+                legenda,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: selecionado
+                      ? corSobrePrimaria(cores)
+                      : cores.textoSecundario,
+                ),
+              ),
             ],
           ),
         ),
@@ -357,13 +425,18 @@ class _HomeScreenState extends State<HomeScreen> {
     final hora =
         '${inicio.hour.toString().padLeft(2, '0')}:${inicio.minute.toString().padLeft(2, '0')}';
     final hoje = DateTime.now();
-    final quando = inicio.year == hoje.year &&
+    final quando =
+        inicio.year == hoje.year &&
             inicio.month == hoje.month &&
             inicio.day == hoje.day
         ? 'hoje'
         : 'ontem';
-    final onde = descricaoOndeParou(tipo, grupo, p['indice'] as int,
-        livreTotal: p['livreTotal'] as int? ?? 50);
+    final onde = descricaoOndeParou(
+      tipo,
+      grupo,
+      p['indice'] as int,
+      livreTotal: p['livreTotal'] as int? ?? 50,
+    );
     return '$onde · $quando, $hora';
   }
 
@@ -393,15 +466,19 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Mistérios marianos',
-                style: Theme.of(ctx).textTheme.headlineMedium),
+            Text(
+              'Mistérios marianos',
+              style: Theme.of(ctx).textTheme.headlineMedium,
+            ),
             const SizedBox(height: 8),
             for (final g in ['gozosos', 'luminosos', 'dolorosos', 'gloriosos'])
               ListTile(
                 title: Text('Mistérios ${nomeGrupoPt(g)}'),
-                subtitle: Text(g == grupoHoje
-                    ? 'Terço de hoje'
-                    : '5 mistérios · cerca de 20 min'),
+                subtitle: Text(
+                  g == grupoHoje
+                      ? 'Terço de hoje'
+                      : '5 mistérios · cerca de 20 min',
+                ),
                 trailing: const Icon(Icons.play_circle_fill),
                 onTap: () => Navigator.pop(ctx, g),
               ),
@@ -410,8 +487,12 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
     if (escolhido == null || !mounted) return;
-    await comecarOracao(context,
-        tipo: TipoTerco.mariano, grupo: escolhido, devocaoId: 'mariano');
+    await comecarOracao(
+      context,
+      tipo: TipoTerco.mariano,
+      grupo: escolhido,
+      devocaoId: 'mariano',
+    );
     await _depoisDeRezar();
   }
 }
@@ -421,47 +502,57 @@ class _DevocaoTile extends StatelessWidget {
   final AppCores cores;
   final VoidCallback onTap;
   final VoidCallback onPlay;
-  const _DevocaoTile(
-      {required this.devocao,
-      required this.cores,
-      required this.onTap,
-      required this.onPlay});
+  const _DevocaoTile({
+    required this.devocao,
+    required this.cores,
+    required this.onTap,
+    required this.onPlay,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Card(
+      margin: EdgeInsets.zero,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Text(devocao.icone,
-                      style: TextStyle(fontSize: 20, color: cores.dourado)),
+                  IconeDevocao(devocaoId: devocao.id, cores: cores),
                   const Spacer(),
-                  InkWell(
-                    onTap: onPlay,
-                    child: Icon(Icons.play_circle_fill,
-                        color: cores.primaria, size: 28),
+                  IconButton(
+                    icon: Icon(
+                      Icons.play_circle_fill,
+                      color: cores.primaria,
+                      size: 28,
+                    ),
+                    tooltip: 'Começar direto',
+                    constraints: const BoxConstraints(
+                      minWidth: 44,
+                      minHeight: 44,
+                    ),
+                    onPressed: onPlay,
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
-              Text(devocao.nome,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600)),
-              Text(devocao.subtitulo,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 8),
+              Text(
+                devocao.nome,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                devocao.subtitulo,
+                maxLines: 2,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ],
           ),
         ),
@@ -478,23 +569,37 @@ class _VerTodasTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      margin: EdgeInsets.zero,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('☰', style: TextStyle(fontSize: 20, color: cores.dourado)),
-              const SizedBox(height: 6),
-              const Text('Ver todas',
-                  style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600)),
-              Text('Catálogo completo',
-                  style: Theme.of(context).textTheme.bodySmall),
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: cores.fundo,
+                  border: Border.all(color: cores.dourado),
+                ),
+                child: Icon(
+                  Icons.list_alt_outlined,
+                  size: 22,
+                  color: cores.douradoTextoPequeno,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text('Ver todas', style: Theme.of(context).textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Text(
+                'Catálogo completo',
+                maxLines: 2,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ],
           ),
         ),
@@ -507,8 +612,11 @@ class _Badge extends StatelessWidget {
   final String texto;
   final bool preenchido;
   final AppCores cores;
-  const _Badge(
-      {required this.texto, required this.preenchido, required this.cores});
+  const _Badge({
+    required this.texto,
+    required this.preenchido,
+    required this.cores,
+  });
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -517,64 +625,18 @@ class _Badge extends StatelessWidget {
         color: preenchido ? cores.primaria : Colors.transparent,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
-            color: preenchido ? cores.primaria : cores.douradoTextoPequeno),
-      ),
-      child: Text(texto,
-          style: TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: preenchido
-                  ? (cores == pergaminho
-                      ? const Color(0xFFF9F5EB)
-                      : const Color(0xFF0F2340))
-                  : cores.texto)),
-    );
-  }
-}
-
-class _Semana extends StatelessWidget {
-  final AppCores cores;
-  const _Semana({required this.cores});
-  @override
-  Widget build(BuildContext context) {
-    final settings = Settings.instance;
-    final hoje = DateTime.now();
-    const letras = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
-    return Column(
-      children: [
-        Row(
-          children: List.generate(7, (i) {
-            final d = hoje.subtract(Duration(days: (hoje.weekday % 7) - i));
-            final rezou = settings.rezouNoDia(d);
-            final ehHoje =
-                d.year == hoje.year && d.month == hoje.month && d.day == hoje.day;
-            return Column(
-              children: [
-                Container(
-                  width: 22,
-                  height: 22,
-                  margin: const EdgeInsets.symmetric(horizontal: 2),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: rezou ? cores.dourado : Colors.transparent,
-                    border: Border.all(
-                        color: ehHoje ? cores.primaria : cores.dourado,
-                        width: ehHoje ? 2 : 1),
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(letras[i],
-                    style: TextStyle(
-                        fontSize: 11,
-                        color: cores.texto,
-                        fontWeight:
-                            ehHoje ? FontWeight.bold : FontWeight.normal)),
-              ],
-            );
-          }),
+          color: preenchido ? cores.primaria : cores.douradoTextoPequeno,
         ),
-      ],
+      ),
+      child: Text(
+        texto,
+        style: TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: preenchido ? corSobrePrimaria(cores) : cores.texto,
+        ),
+      ),
     );
   }
 }

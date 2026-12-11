@@ -19,18 +19,17 @@ class ItemVisualizador {
   });
 
   factory ItemVisualizador.doApp(ImagemInfo imagem) => ItemVisualizador(
-        provedor: AssetImage('assets/${imagem.arquivo}'),
-        titulo: imagem.obra,
-        subtitulo:
-            '${imagem.artista}${imagem.ano != null ? ' · ${imagem.ano}' : ''}',
-      );
+    provedor: AssetImage('assets/${imagem.arquivo}'),
+    titulo: imagem.obra,
+    subtitulo:
+        '${imagem.artista}${imagem.ano != null ? ' · ${imagem.ano}' : ''}',
+  );
 
-  factory ItemVisualizador.doUsuario(ImagemUsuario imagem) =>
-      ItemVisualizador(
-        provedor: FileImage(File(imagem.caminho)),
-        titulo: imagem.titulo,
-        aoDeletar: () => GaleriaStore.instance.deletar(imagem.id),
-      );
+  factory ItemVisualizador.doUsuario(ImagemUsuario imagem) => ItemVisualizador(
+    provedor: FileImage(File(imagem.caminho)),
+    titulo: imagem.titulo,
+    aoDeletar: () => GaleriaStore.instance.deletar(imagem.id),
+  );
 }
 
 /// Visualização de imagens em tela cheia com navegação (v1.2.0):
@@ -78,23 +77,24 @@ class _VisualizadorImagensState extends State<VisualizadorImagens> {
   void _precacheVizinhas() {
     if (!mounted) return;
     final largura =
-        (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context))
+        (MediaQuery.sizeOf(context).width *
+                MediaQuery.devicePixelRatioOf(context))
             .round()
             .clamp(600, 1440);
     for (final i in [_indice - 1, _indice + 1]) {
       if (i >= 0 && i < _itens.length) {
-        precacheImage(
-          ResizeImage(_itens[i].provedor, width: largura),
-          context,
-        );
+        precacheImage(ResizeImage(_itens[i].provedor, width: largura), context);
       }
     }
   }
 
   void _irPara(int i) {
     if (i < 0 || i >= _itens.length) return;
-    _paginas.animateToPage(i,
-        duration: const Duration(milliseconds: 280), curve: Curves.easeOut);
+    _paginas.animateToPage(
+      i,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOut,
+    );
   }
 
   Future<void> _deletarAtual() async {
@@ -107,11 +107,13 @@ class _VisualizadorImagensState extends State<VisualizadorImagens> {
         content: const Text('A imagem sai da galeria e do aparelho.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Deletar')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Deletar'),
+          ),
         ],
       ),
     );
@@ -134,7 +136,8 @@ class _VisualizadorImagensState extends State<VisualizadorImagens> {
   Widget build(BuildContext context) {
     final item = _itens[_indice];
     final larguraTela =
-        (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context))
+        (MediaQuery.sizeOf(context).width *
+                MediaQuery.devicePixelRatioOf(context))
             .round()
             .clamp(600, 1440);
     return Scaffold(
@@ -150,8 +153,12 @@ class _VisualizadorImagensState extends State<VisualizadorImagens> {
                   onPressed: () => Navigator.pop(context),
                 ),
                 Expanded(
-                  child: Text(widget.rotuloTopo ?? '',
-                      style: const TextStyle(color: Colors.white70)),
+                  child: Text(
+                    widget.rotuloTopo ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white70),
+                  ),
                 ),
                 if (item.aoDeletar != null)
                   IconButton(
@@ -174,13 +181,16 @@ class _VisualizadorImagensState extends State<VisualizadorImagens> {
                     itemBuilder: (ctx, i) => InteractiveViewer(
                       child: Center(
                         child: Image(
-                          image: ResizeImage(_itens[i].provedor,
-                              width: larguraTela),
+                          image: ResizeImage(
+                            _itens[i].provedor,
+                            width: larguraTela,
+                          ),
                           fit: BoxFit.contain,
                           errorBuilder: (_, __, ___) => const Icon(
-                              Icons.broken_image_outlined,
-                              size: 80,
-                              color: Colors.white54),
+                            Icons.broken_image_outlined,
+                            size: 80,
+                            color: Colors.white54,
+                          ),
                         ),
                       ),
                     ),
@@ -210,20 +220,28 @@ class _VisualizadorImagensState extends State<VisualizadorImagens> {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
               child: Column(
                 children: [
-                  Text(item.titulo,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontFamily: 'Cormorant Garamond',
-                          fontSize: 24,
-                          color: Colors.white)),
+                  Text(
+                    item.titulo,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'Cormorant Garamond',
+                      fontSize: 24,
+                      color: Colors.white,
+                    ),
+                  ),
                   if (item.subtitulo != null && item.subtitulo!.isNotEmpty)
-                    Text(item.subtitulo!,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white70)),
+                    Text(
+                      item.subtitulo!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white70),
+                    ),
                   const SizedBox(height: 6),
-                  Text('Imagem ${_indice + 1} de ${_itens.length}',
-                      style: const TextStyle(
-                          color: Colors.white54, fontSize: 13)),
+                  Text(
+                    'Imagem ${_indice + 1} de ${_itens.length}',
+                    style: const TextStyle(color: Colors.white54, fontSize: 13),
+                  ),
                 ],
               ),
             ),
@@ -238,7 +256,11 @@ class _Seta extends StatelessWidget {
   final IconData icone;
   final String tooltip;
   final VoidCallback onTap;
-  const _Seta({required this.icone, required this.tooltip, required this.onTap});
+  const _Seta({
+    required this.icone,
+    required this.tooltip,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {

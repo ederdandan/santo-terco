@@ -41,7 +41,7 @@ class _AjustesScreenState extends State<AjustesScreen> {
               ),
               ListTile(
                 title: const Text('Ritmo do modo guiado'),
-                trailing: Text('${s.ritmoSegundos} s por conta'),
+                trailing: Text('${s.ritmoSegundos} s/conta'),
                 onTap: () => _escolherRitmo(context),
               ),
               SwitchListTile(
@@ -58,21 +58,24 @@ class _AjustesScreenState extends State<AjustesScreen> {
               SwitchListTile(
                 title: const Text('Domingos seguem o tempo litúrgico'),
                 subtitle: const Text(
-                    'Gozosos no Advento e no Natal; Dolorosos na Quaresma'),
+                  'Gozosos no Advento e no Natal; Dolorosos na Quaresma',
+                ),
                 value: s.domingosPeloTempo,
-                onChanged: (v) =>
-                    s.update(() => s.domingosPeloTempo = v),
+                onChanged: (v) => s.update(() => s.domingosPeloTempo = v),
               ),
               ListTile(
                 title: const Text('Rezar com a tela apagada'),
-                subtitle: Text(_bateriaIsenta
-                    ? 'Permitido ✓'
-                    : 'Toque para pedir a isenção de bateria'),
+                subtitle: Text(
+                  _bateriaIsenta
+                      ? 'Permitido ✓'
+                      : 'Toque para pedir a isenção de bateria',
+                ),
                 trailing: Icon(
-                    _bateriaIsenta ? Icons.check_circle : Icons.warning,
-                    color: _bateriaIsenta
-                        ? Colors.green
-                        : cores.douradoTextoPequeno),
+                  _bateriaIsenta ? Icons.check_circle : Icons.warning,
+                  color: _bateriaIsenta
+                      ? Colors.green
+                      : cores.douradoTextoPequeno,
+                ),
                 onTap: () async {
                   await VolumeCanal.pedirIsencaoBateria();
                   final v = await VolumeCanal.bateriaIsenta();
@@ -82,8 +85,9 @@ class _AjustesScreenState extends State<AjustesScreen> {
               ListTile(
                 title: const Text('Notificações'),
                 subtitle: const Text(
-                    'Necessária para a notificação "Terço em andamento" '
-                    'e para o volume com a tela apagada'),
+                  'Necessária para a notificação "Terço em andamento" '
+                  'e para o volume com a tela apagada',
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () async {
                   final status = await Permission.notification.request();
@@ -95,22 +99,27 @@ class _AjustesScreenState extends State<AjustesScreen> {
               ListTile(
                 title: const Text('Galeria de imagens'),
                 subtitle: const Text(
-                    'Imagens do app e as suas. As do app não podem ser '
-                    'deletadas; as suas, sim.'),
+                  'Imagens do app e as suas. As do app não podem ser '
+                  'deletadas; as suas, sim.',
+                ),
                 trailing: const Icon(Icons.photo_library),
                 onTap: () => Navigator.pushNamed(context, '/galeria'),
               ),
               SwitchListTile(
                 title: const Text('Minhas imagens na oração'),
                 subtitle: const Text(
-                    'Inclui as suas imagens na rotação durante as dezenas'),
+                  'Inclui as suas imagens na rotação durante as dezenas',
+                ),
                 value: s.incluirMinhasImagens,
-                onChanged: (v) =>
-                    s.update(() => s.incluirMinhasImagens = v),
+                onChanged: (v) => s.update(() => s.incluirMinhasImagens = v),
               ),
-              const ListTile(
-                title: Text('Imagens por dezena'),
-                trailing: Text('Até 10'),
+              ListTile(
+                title: const Text('Imagens por dezena'),
+                subtitle: const Text(
+                  '10 pinturas por mistério, uma para cada Ave-Maria',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.pushNamed(context, '/galeria'),
               ),
             ]),
             _grupo(context, 'SENTIR AS CONTAS', [
@@ -140,34 +149,47 @@ class _AjustesScreenState extends State<AjustesScreen> {
                     final sel = s.tema == i;
                     final tc = temas[i];
                     return Expanded(
-                      child: GestureDetector(
-                        onTap: () => s.update(() => s.tema = i),
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: tc.fundo,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                                color: sel
-                                    ? cores.primaria
-                                    : cores.borda,
-                                width: sel ? 2 : 1),
-                          ),
-                          child: Column(
-                            children: [
-                              Text('Aa',
+                      child: Semantics(
+                        button: true,
+                        selected: sel,
+                        label: 'Tema ${nomesTemas[i]}',
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () => s.update(() => s.tema = i),
+                          child: Container(
+                            constraints: const BoxConstraints(minHeight: 72),
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: tc.fundo,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: sel ? cores.primaria : cores.borda,
+                                width: sel ? 2 : 1,
+                              ),
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  'Aa',
                                   style: TextStyle(
-                                      fontFamily: 'Cormorant Garamond',
-                                      fontSize: 20,
-                                      color: tc.texto)),
-                              const SizedBox(height: 4),
-                              Text(nomesTemas[i],
+                                    fontFamily: 'Cormorant Garamond',
+                                    fontSize: 20,
+                                    color: tc.texto,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  nomesTemas[i],
                                   textAlign: TextAlign.center,
+                                  maxLines: 2,
                                   style: TextStyle(
-                                      fontSize: 11,
-                                      color: tc.textoSecundario)),
-                            ],
+                                    fontSize: 12,
+                                    color: tc.textoSecundario,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -177,8 +199,8 @@ class _AjustesScreenState extends State<AjustesScreen> {
               ),
               Row(
                 children: [
-                  const Text('Tamanho do texto'),
-                  const Spacer(),
+                  const Expanded(child: Text('Tamanho do texto')),
+                  const SizedBox(width: 8),
                   _tamanhoBotao(context, 'A−', 0),
                   const SizedBox(width: 8),
                   _tamanhoBotao(context, 'A', 1),
@@ -189,7 +211,7 @@ class _AjustesScreenState extends State<AjustesScreen> {
             ]),
             const SizedBox(height: 16),
             Text(
-              'Santo Terço v1.0 (MVP) · 100% offline, sem conta e sem internet.\n'
+              'Santo Terço v1.2.1 · 100% offline, sem conta e sem internet.\n'
               'Imagens: pinturas em domínio público (Wikimedia Commons).\n'
               'Em aparelhos Xiaomi e alguns Samsung, a economia de bateria pode interromper o terço com a tela apagada — peça a isenção acima.',
               style: Theme.of(context).textTheme.bodySmall,
@@ -207,8 +229,9 @@ class _AjustesScreenState extends State<AjustesScreen> {
       onPressed: () => s.update(() => s.tamanhoTexto = valor),
       style: OutlinedButton.styleFrom(
         backgroundColor: sel ? coresDe(context).primaria : null,
-        foregroundColor:
-            sel ? Colors.white : coresDe(context).texto,
+        foregroundColor: sel
+            ? corSobrePrimaria(coresDe(context))
+            : coresDe(context).texto,
         minimumSize: const Size(48, 44),
         padding: EdgeInsets.zero,
       ),
@@ -223,9 +246,7 @@ class _AjustesScreenState extends State<AjustesScreen> {
         const SizedBox(height: 20),
         Text(titulo, style: Theme.of(context).textTheme.labelMedium),
         const SizedBox(height: 8),
-        Card(
-          child: Column(children: filhos),
-        ),
+        Card(child: Column(children: filhos)),
       ],
     );
   }
@@ -260,23 +281,26 @@ class _AjustesScreenState extends State<AjustesScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Slider(
-                  value: valor,
-                  min: 8,
-                  max: 40,
-                  divisions: 32,
-                  label: '${valor.round()} s',
-                  onChanged: (x) => setState(() => valor = x)),
+                value: valor,
+                min: 8,
+                max: 40,
+                divisions: 32,
+                label: '${valor.round()} s',
+                onChanged: (x) => setState(() => valor = x),
+              ),
               Text('${valor.round()} segundos por Ave-Maria'),
             ],
           ),
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancelar')),
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancelar'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, valor),
-              child: const Text('Salvar')),
+            onPressed: () => Navigator.pop(ctx, valor),
+            child: const Text('Salvar'),
+          ),
         ],
       ),
     );

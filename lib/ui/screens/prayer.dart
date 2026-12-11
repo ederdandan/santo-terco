@@ -54,18 +54,20 @@ class _PrayerScreenState extends State<PrayerScreen> {
     if (mid == null || passo.conta <= 0) return;
     final lista = Repository.instance.imagensDe(mid);
     if (lista.length < 2) return;
-    final ordem = _controller.ordemImagens[mid] ??
-        List.generate(lista.length, (i) => i);
+    final ordem =
+        _controller.ordemImagens[mid] ?? List.generate(lista.length, (i) => i);
     final pos = _controller.indiceImagemAtual() + 1;
     if (pos >= ordem.length) return;
     final proxima = lista[ordem[pos].clamp(0, lista.length - 1)];
-    final largura = (MediaQuery.sizeOf(context).width *
-            MediaQuery.devicePixelRatioOf(context))
-        .round()
-        .clamp(600, 1200);
+    final largura =
+        (MediaQuery.sizeOf(context).width *
+                MediaQuery.devicePixelRatioOf(context))
+            .round()
+            .clamp(600, 1200);
     precacheImage(
-        ResizeImage(AssetImage('assets/${proxima.arquivo}'), width: largura),
-        context);
+      ResizeImage(AssetImage('assets/${proxima.arquivo}'), width: largura),
+      context,
+    );
   }
 
   void _irConclusao() {
@@ -83,18 +85,22 @@ class _PrayerScreenState extends State<PrayerScreen> {
       builder: (ctx) => AlertDialog(
         title: const Text('Sair da oração?'),
         content: const Text(
-            'Você pode sair e continuar depois de onde parou — o progresso '
-            'fica guardado. Encerrar sem concluir apaga o progresso.'),
+          'Você pode sair e continuar depois de onde parou — o progresso '
+          'fica guardado. Encerrar sem concluir apaga o progresso.',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, 'continuar'),
-              child: const Text('Continuar rezando')),
+            onPressed: () => Navigator.pop(ctx, 'continuar'),
+            child: const Text('Continuar rezando'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, 'encerrar'),
-              child: const Text('Encerrar sem concluir')),
+            onPressed: () => Navigator.pop(ctx, 'encerrar'),
+            child: const Text('Encerrar sem concluir'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, 'guardar'),
-              child: const Text('Sair e guardar')),
+            onPressed: () => Navigator.pop(ctx, 'guardar'),
+            child: const Text('Sair e guardar'),
+          ),
         ],
       ),
     );
@@ -110,15 +116,18 @@ class _PrayerScreenState extends State<PrayerScreen> {
         builder: (ctx) => AlertDialog(
           title: const Text('Encerrar sem concluir?'),
           content: const Text(
-              'O progresso desta oração será apagado e não entrará no '
-              'histórico. Tem certeza?'),
+            'O progresso desta oração será apagado e não entrará no '
+            'histórico. Tem certeza?',
+          ),
           actions: [
             TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Não')),
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Não'),
+            ),
             TextButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Sim, encerrar')),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Sim, encerrar'),
+            ),
           ],
         ),
       );
@@ -168,9 +177,13 @@ class _PrayerScreenState extends State<PrayerScreen> {
     final c = _controller;
     if (!c.ativo || c.passos.isEmpty) {
       return Scaffold(
-          body: Center(
-              child: Text('Nenhum terço em andamento.',
-                  style: TextStyle(color: cores.texto))));
+        body: Center(
+          child: Text(
+            'Nenhum terço em andamento.',
+            style: TextStyle(color: cores.texto),
+          ),
+        ),
+      );
     }
     if (c.bolso) return _buildBolso(cores);
     final passo = c.passoAtual;
@@ -201,9 +214,10 @@ class _PrayerScreenState extends State<PrayerScreen> {
                 _topo(cores, misterio),
                 const SizedBox(height: 12),
                 BarrasProgresso(
-                    total: passo.totalSecoes,
-                    atual: passo.secao,
-                    cores: cores),
+                  total: passo.totalSecoes,
+                  atual: passo.secao,
+                  cores: cores,
+                ),
                 const SizedBox(height: 16),
                 Expanded(
                   child: SingleChildScrollView(
@@ -229,13 +243,16 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                if (ehGuiado) _controlesGuiado(cores) else RodapeTerco(
-                  cores: cores,
-                  onVoltar: () => c.voltar(),
-                  onAvancar: () => c.avancar(),
-                  onBolso: () => setState(() => c.bolso = true),
-                  ultimoPasso: c.noUltimo,
-                ),
+                if (ehGuiado)
+                  _controlesGuiado(cores)
+                else
+                  RodapeTerco(
+                    cores: cores,
+                    onVoltar: () => c.voltar(),
+                    onAvancar: () => c.avancar(),
+                    onBolso: () => setState(() => c.bolso = true),
+                    ultimoPasso: c.noUltimo,
+                  ),
               ],
             ),
           ),
@@ -252,16 +269,30 @@ class _PrayerScreenState extends State<PrayerScreen> {
     return Row(
       children: [
         IconButton(
-            icon: const Icon(Icons.close),
-            onPressed: _sair,
-            tooltip: 'Sair'),
-        Expanded(
-          child: Text(titulo,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.labelLarge),
+          icon: const Icon(Icons.close),
+          onPressed: _sair,
+          tooltip: 'Sair',
         ),
+        Expanded(
+          child: Text(
+            titulo,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+        ),
+        const SizedBox(width: 8),
         BadgeModo(
-            texto: nomeModo(c.modo), cores: cores, onTap: _trocarModo),
+          texto: nomeModo(c.modo),
+          cores: cores,
+          onTap: _trocarModo,
+          icone: switch (c.modo) {
+            ModoOracao.volume => Icons.volume_up,
+            ModoOracao.toque => Icons.touch_app,
+            ModoOracao.guiado => Icons.music_note,
+          },
+        ),
       ],
     );
   }
@@ -270,7 +301,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
   Widget _conteudoAnuncio(AppCores cores, passo, misterio) {
     final repo = Repository.instance;
     final imagens = repo.imagensDe(misterio.id);
-    final ordem = _controller.ordemImagens[misterio.id] ??
+    final ordem =
+        _controller.ordemImagens[misterio.id] ??
         List.generate(imagens.length, (i) => i);
     final paiNosso = repo.oracoes['pai_nosso'];
     return Column(
@@ -293,37 +325,49 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   totalImagens: imagens.isEmpty ? 1 : imagens.length,
                   cores: cores,
                   altura: 300,
-                  onTap: () =>
-                      Navigator.pushNamed(context, '/imagem'),
+                  onTap: () => Navigator.pushNamed(context, '/imagem'),
                 ),
               );
             },
           ),
         ),
         const SizedBox(height: 16),
-        Text('${misterio.numero}º MISTÉRIO ${nomeGrupoPt(misterio.grupo).toUpperCase()}',
-            style: Theme.of(context).textTheme.labelLarge),
+        Text(
+          '${misterio.numero}º MISTÉRIO ${nomeGrupoPt(misterio.grupo).toUpperCase()}',
+          style: Theme.of(context).textTheme.labelLarge,
+        ),
         const SizedBox(height: 4),
-        Text(misterio.titulo,
-            style: Theme.of(context).textTheme.headlineMedium),
-        Text(misterio.referencia,
-            style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 14,
-                color: cores.textoSecundario)),
+        Text(
+          misterio.titulo,
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
+        Text(
+          misterio.referencia,
+          style: TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 14,
+            color: cores.textoSecundario,
+          ),
+        ),
         const SizedBox(height: 12),
-        Text(misterio.meditacao,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                fontStyle: FontStyle.italic)),
+        Text(
+          misterio.meditacao,
+          style: Theme.of(
+            context,
+          ).textTheme.bodyLarge?.copyWith(fontStyle: FontStyle.italic),
+        ),
         const SizedBox(height: 8),
         RichText(
           text: TextSpan(
             style: Theme.of(context).textTheme.bodyMedium,
             children: [
               TextSpan(
-                  text: 'Fruto: ',
-                  style: TextStyle(
-                      fontWeight: FontWeight.w600, color: cores.texto)),
+                text: 'Fruto: ',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: cores.texto,
+                ),
+              ),
               TextSpan(text: misterio.fruto),
             ],
           ),
@@ -331,8 +375,10 @@ class _PrayerScreenState extends State<PrayerScreen> {
         const SizedBox(height: 20),
         Text('PAI-NOSSO', style: Theme.of(context).textTheme.labelLarge),
         const SizedBox(height: 6),
-        Text(paiNosso?.texto ?? '',
-            style: Theme.of(context).textTheme.bodyLarge),
+        Text(
+          paiNosso?.texto ?? '',
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
       ],
     );
   }
@@ -366,43 +412,62 @@ class _PrayerScreenState extends State<PrayerScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('${passo.dezena}ª dezena · Ave-Maria',
-                      style: Theme.of(context).textTheme.bodySmall),
-                  Text(misterio.titulo,
-                      style:
-                          Theme.of(context).textTheme.headlineMedium),
+                  Text(
+                    '${passo.dezena}ª dezena · Ave-Maria',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  Text(
+                    misterio.titulo,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
                 ],
               ),
             ),
             RichText(
               text: TextSpan(
                 style: TextStyle(
-                    fontFamily: 'Cormorant Garamond',
-                    color: cores.texto),
+                  fontFamily: 'Cormorant Garamond',
+                  color: cores.texto,
+                ),
                 children: [
                   TextSpan(
-                      text: '${passo.conta}',
-                      style: const TextStyle(
-                          fontSize: 56, fontWeight: FontWeight.w600)),
+                    text: '${passo.conta}',
+                    style: const TextStyle(
+                      fontSize: 56,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   TextSpan(
-                      text: ' / ${passo.totalContas}',
-                      style: TextStyle(
-                          fontSize: 28, color: cores.textoSecundario)),
+                    text: ' / ${passo.totalContas}',
+                    style: TextStyle(
+                      fontSize: 28,
+                      color: cores.textoSecundario,
+                    ),
+                  ),
                 ],
               ),
             ),
           ],
         ),
         const SizedBox(height: 12),
-        SegmentosContas(contaAtual: passo.conta, totalContas: passo.totalContas, cores: cores),
+        SegmentosContas(
+          contaAtual: passo.conta,
+          totalContas: passo.totalContas,
+          cores: cores,
+        ),
         const SizedBox(height: 12),
         if (frase.isNotEmpty)
-          Text('“$frase” · ${misterio.referencia}',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  fontStyle: FontStyle.italic, color: cores.primaria)),
+          Text(
+            '“$frase” · ${misterio.referencia}',
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              fontStyle: FontStyle.italic,
+              color: cores.primaria,
+            ),
+          ),
         const SizedBox(height: 12),
-        Text(oracao?.texto ?? '',
-            style: Theme.of(context).textTheme.bodyLarge),
+        Text(oracao?.texto ?? '', style: Theme.of(context).textTheme.bodyLarge),
       ],
     );
   }
@@ -425,10 +490,11 @@ class _PrayerScreenState extends State<PrayerScreen> {
         .toList();
     final imgDevocao =
         (misterio == null && passo.misterioId != null && passo.secao > 0)
-            ? c.imagemAtual()
-            : null;
+        ? c.imagemAtual()
+        : null;
     final minhas = GaleriaStore.instance.minhas;
-    final mostrarMinha = Settings.instance.incluirMinhasImagens &&
+    final mostrarMinha =
+        Settings.instance.incluirMinhasImagens &&
         minhas.isNotEmpty &&
         passo.conta == 5;
     return Column(
@@ -438,22 +504,26 @@ class _PrayerScreenState extends State<PrayerScreen> {
           ClipRRect(
             borderRadius: BorderRadius.circular(16),
             child: Image.file(
-                File(minhas[(passo.secao - 1).clamp(0, 999) % minhas.length]
-                    .caminho),
-                height: 250,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                cacheWidth: 900),
+              File(
+                minhas[(passo.secao - 1).clamp(0, 999) % minhas.length].caminho,
+              ),
+              height: 250,
+              width: double.infinity,
+              fit: BoxFit.cover,
+              cacheWidth: 900,
+            ),
           ),
           const SizedBox(height: 16),
         ] else if (imgDevocao != null) ...[
           ImagemMisterio(
             imagem: imgDevocao,
             tituloObra: nomeDevocao(c.tipo, c.grupo),
-            indiceImagem: (passo.secao - 1) %
+            indiceImagem:
+                (passo.secao - 1) %
                 Repository.instance.imagensDe(passo.misterioId!).length,
-            totalImagens:
-                Repository.instance.imagensDe(passo.misterioId!).length,
+            totalImagens: Repository.instance
+                .imagensDe(passo.misterioId!)
+                .length,
             cores: cores,
             altura: 250,
             onTap: () => Navigator.pushNamed(context, '/imagem'),
@@ -461,46 +531,66 @@ class _PrayerScreenState extends State<PrayerScreen> {
           const SizedBox(height: 16),
         ],
         if (misterio != null) ...[
-          Text('${passo.dezena}ª dezena · ${misterio.titulo}',
-              style: Theme.of(context).textTheme.bodySmall),
+          Text(
+            '${passo.dezena}ª dezena · ${misterio.titulo}',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
           const SizedBox(height: 8),
         ] else if (passo.secao > 0 && passo.totalSecoes > 0) ...[
           Text(
-              '${passo.secao} de ${passo.totalSecoes}'
-              '${passo.conta > 0 ? ' · conta ${passo.conta} de ${passo.totalContas}' : ''}',
-              style: Theme.of(context).textTheme.bodySmall),
+            '${passo.secao} de ${passo.totalSecoes}'
+            '${passo.conta > 0 ? ' · conta ${passo.conta} de ${passo.totalContas}' : ''}',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
           const SizedBox(height: 8),
         ],
         if (c.tipo == TipoTerco.livre) ...[
           Center(
-            child: Text('${c.indice + 1}',
-                style: Theme.of(context).textTheme.displayLarge),
+            child: Text(
+              '${c.indice + 1}',
+              style: Theme.of(context).textTheme.displayLarge,
+            ),
           ),
           Center(
-              child: Text('de ${c.tercoLivreTotal}',
-                  style: Theme.of(context).textTheme.bodyMedium)),
+            child: Text(
+              'de ${c.tercoLivreTotal}',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
           const SizedBox(height: 16),
-          SegmentosContas(contaAtual: passo.conta, totalContas: passo.totalContas, cores: cores),
+          SegmentosContas(
+            contaAtual: passo.conta,
+            totalContas: passo.totalContas,
+            cores: cores,
+          ),
           const SizedBox(height: 16),
           const Center(
-              child: Text('Reze a sua oração em silêncio e avance.',
-                  textAlign: TextAlign.center)),
+            child: Text(
+              'Reze a sua oração em silêncio e avance.',
+              textAlign: TextAlign.center,
+            ),
+          ),
         ] else ...[
-          Text(titulo.toUpperCase(),
-              style: Theme.of(context).textTheme.labelLarge),
+          Text(
+            titulo.toUpperCase(),
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
           const SizedBox(height: 12),
           Text(texto, style: Theme.of(context).textTheme.bodyLarge),
           if (passo.conta > 0) ...[
             const SizedBox(height: 16),
             SegmentosContas(
-                contaAtual: passo.conta,
-                totalContas: passo.totalContas,
-                cores: cores),
+              contaAtual: passo.conta,
+              totalContas: passo.totalContas,
+              cores: cores,
+            ),
           ],
           for (final e in extras) ...[
             const SizedBox(height: 16),
-            Text(e.titulo.toUpperCase(),
-                style: Theme.of(context).textTheme.labelLarge),
+            Text(
+              e.titulo.toUpperCase(),
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
             const SizedBox(height: 6),
             Text(e.texto, style: Theme.of(context).textTheme.bodyLarge),
           ],
@@ -535,26 +625,30 @@ class _PrayerScreenState extends State<PrayerScreen> {
         Center(child: Medalhao(tamanho: 96, cores: cores)),
         const SizedBox(height: 20),
         Center(
-          child: Text('PAUSA ENTRE OS TERÇOS',
-              style: Theme.of(context).textTheme.labelLarge),
+          child: Text(
+            'PAUSA ENTRE OS TERÇOS',
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
         ),
         const SizedBox(height: 12),
         Center(
           child: Text(
-              proximo == null
-                  ? 'Respire um pouco.'
-                  : 'A seguir: Mistérios ${nomeGrupoPt(proximo)}',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineMedium),
+            proximo == null
+                ? 'Respire um pouco.'
+                : 'A seguir: Mistérios ${nomeGrupoPt(proximo)}',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
         ),
         const SizedBox(height: 12),
         Center(
           child: Text(
-              'Descanse o tempo que quiser. Quando estiver pronto, avance '
-              'com Volume + ou toque em Avançar. Se sair agora, continua '
-              'daqui depois.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium),
+            'Descanse o tempo que quiser. Quando estiver pronto, avance '
+            'com Volume + ou toque em Avançar. Se sair agora, continua '
+            'daqui depois.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
         ),
       ],
     );
@@ -569,8 +663,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
     final texto = oracao?.texto ?? '';
     final partes = texto.split('. ');
     final destaque = partes.isNotEmpty ? '${partes.first}.' : texto;
-    final restoTexto =
-        partes.length > 1 ? partes.sublist(1).join('. ') : '';
+    final restoTexto = partes.length > 1 ? partes.sublist(1).join('. ') : '';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -586,8 +679,11 @@ class _PrayerScreenState extends State<PrayerScreen> {
                       width: 56,
                       height: 56,
                       color: cores.fundo,
-                      child: Icon(Icons.church_outlined,
-                          color: cores.dourado, size: 32),
+                      child: Icon(
+                        Icons.church_outlined,
+                        color: cores.dourado,
+                        size: 32,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -595,12 +691,14 @@ class _PrayerScreenState extends State<PrayerScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('${passo.dezena}ª dezena',
-                            style: Theme.of(context).textTheme.bodySmall),
-                        Text(misterio.titulo,
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineMedium),
+                        Text(
+                          '${passo.dezena}ª dezena',
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        Text(
+                          misterio.titulo,
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
                       ],
                     ),
                   ),
@@ -613,34 +711,50 @@ class _PrayerScreenState extends State<PrayerScreen> {
           child: RichText(
             text: TextSpan(
               style: TextStyle(
-                  fontFamily: 'Cormorant Garamond', color: cores.texto),
+                fontFamily: 'Cormorant Garamond',
+                color: cores.texto,
+              ),
               children: [
                 TextSpan(
-                    text: '${passo.conta > 0 ? passo.conta : c.indice + 1}',
-                    style: const TextStyle(
-                        fontSize: 72, fontWeight: FontWeight.w600)),
+                  text: '${passo.conta > 0 ? passo.conta : c.indice + 1}',
+                  style: const TextStyle(
+                    fontSize: 72,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 if (passo.conta > 0)
                   TextSpan(
-                      text: ' / 10',
-                      style: TextStyle(
-                          fontSize: 32, color: cores.textoSecundario)),
+                    text: ' / ${passo.totalContas}',
+                    style: TextStyle(
+                      fontSize: 32,
+                      color: cores.textoSecundario,
+                    ),
+                  ),
               ],
             ),
           ),
         ),
         Center(
-            child: Text((oracao?.titulo ?? '').toUpperCase(),
-                style: Theme.of(context).textTheme.labelLarge)),
+          child: Text(
+            (oracao?.titulo ?? '').toUpperCase(),
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+        ),
         const SizedBox(height: 16),
         if (texto.isNotEmpty) ...[
-          Text(destaque,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge),
+          Text(
+            destaque,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
           const SizedBox(height: 8),
-          Text(restoTexto,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: cores.textoSecundario.withValues(alpha: 0.55))),
+          Text(
+            restoTexto,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+              color: cores.textoSecundario.withValues(alpha: 0.55),
+            ),
+          ),
         ],
         const SizedBox(height: 24),
         LinearProgressIndicator(
@@ -654,18 +768,21 @@ class _PrayerScreenState extends State<PrayerScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(_formatar(decorrido),
-                style: Theme.of(context).textTheme.bodySmall),
-            Text(_formatar(total),
-                style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              _formatar(decorrido),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            Text(
+              _formatar(total),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ],
         ),
       ],
     );
   }
 
-  String _formatar(int s) =>
-      '0:${s.toString().padLeft(2, '0')}';
+  String _formatar(int s) => '0:${s.toString().padLeft(2, '0')}';
 
   Widget _controlesGuiado(AppCores cores) {
     final c = _controller;
@@ -694,8 +811,10 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   padding: EdgeInsets.zero,
                   shape: const CircleBorder(),
                 ),
-                child: Icon(c.pausado ? Icons.play_arrow : Icons.pause,
-                    size: 36),
+                child: Icon(
+                  c.pausado ? Icons.play_arrow : Icons.pause,
+                  size: 36,
+                ),
               ),
             ),
             const SizedBox(width: 24),
@@ -705,41 +824,45 @@ class _PrayerScreenState extends State<PrayerScreen> {
         const SizedBox(height: 16),
         Card(
           child: Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Column(
               children: [
                 Row(
                   children: [
                     const Text('Ritmo'),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Slider(
                         value: Settings.instance.ritmoSegundos.toDouble(),
                         min: 8,
                         max: 40,
                         divisions: 32,
-                        label:
-                            '${Settings.instance.ritmoSegundos} s / conta',
+                        label: '${Settings.instance.ritmoSegundos} s / conta',
                         onChanged: (v) => Settings.instance.update(
-                            () => Settings.instance.ritmoSegundos =
-                                v.round()),
+                          () => Settings.instance.ritmoSegundos = v.round(),
+                        ),
                       ),
                     ),
-                    Text('${Settings.instance.ritmoSegundos} s / conta'),
+                    Text(
+                      '${Settings.instance.ritmoSegundos}s',
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   ],
                 ),
                 SwitchListTile(
                   title: const Text('Narração das orações'),
                   value: Settings.instance.narracao,
-                  onChanged: (v) =>
-                      Settings.instance.update(() => Settings.instance.narracao = v),
+                  onChanged: (v) => Settings.instance.update(
+                    () => Settings.instance.narracao = v,
+                  ),
                   contentPadding: EdgeInsets.zero,
                 ),
                 SwitchListTile(
                   title: const Text('Sino na troca de dezena'),
                   value: Settings.instance.sons,
-                  onChanged: (v) =>
-                      Settings.instance.update(() => Settings.instance.sons = v),
+                  onChanged: (v) => Settings.instance.update(
+                    () => Settings.instance.sons = v,
+                  ),
                   contentPadding: EdgeInsets.zero,
                 ),
               ],
@@ -782,72 +905,100 @@ class _PrayerScreenState extends State<PrayerScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('MODO BOLSO',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontFamily: 'Cinzel',
-                        fontSize: 13,
-                        letterSpacing: 1.6,
-                        color: Color(0xFFD4AF37))),
+                const Text(
+                  'MODO BOLSO',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Cinzel',
+                    fontSize: 13,
+                    letterSpacing: 1.6,
+                    color: Color(0xFFD4AF37),
+                  ),
+                ),
                 const SizedBox(height: 24),
-                if (passo.dezena > 0)
-                  Text('${passo.dezena}ª dezena · ${Repository.instance.misterioPorId(passo.misterioId ?? '')?.titulo ?? ''}',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 15,
-                          color: Color(0xFFA89150))),
+                Text(
+                  passo.dezena > 0
+                      ? '${passo.dezena}ª dezena · ${Repository.instance.misterioPorId(passo.misterioId ?? '')?.titulo ?? ''}'
+                      : nomeDevocao(c.tipo, c.grupo),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 15,
+                    color: Color(0xFFA89150),
+                  ),
+                ),
                 const Spacer(),
                 Center(
-                  child: Text(
-                    c.aguardandoTransicao
-                        ? 'Pausa'
-                        : passo.conta > 0
-                            ? '${passo.conta} / ${passo.totalContas}'
-                            : 'Passo ${c.indice + 1} de ${c.totalPassos}',
-                    style: const TextStyle(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      c.aguardandoTransicao
+                          ? 'Pausa'
+                          : passo.conta > 0
+                          ? '${passo.conta} / ${passo.totalContas}'
+                          : 'Passo ${c.indice + 1} de ${c.totalPassos}',
+                      maxLines: 1,
+                      style: const TextStyle(
                         fontFamily: 'Cormorant Garamond',
                         fontSize: 96,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFFD4AF37)),
+                        color: Color(0xFFD4AF37),
+                      ),
+                    ),
                   ),
                 ),
                 if (passo.conta > 0) ...[
                   const SizedBox(height: 8),
                   Center(
-                      child: Text(
-                          (Repository.instance.oracoes[passo.oracaoId]?.titulo ??
-                                  'CONTA')
-                              .toUpperCase(),
-                          style: TextStyle(
-                              fontFamily: 'Cinzel',
-                              fontSize: 13,
-                              letterSpacing: 1.6,
-                              color: Color(0xFFA89150)))),
+                    child: Text(
+                      (Repository.instance.oracoes[passo.oracaoId]?.titulo ??
+                              'CONTA')
+                          .toUpperCase(),
+                      style: TextStyle(
+                        fontFamily: 'Cinzel',
+                        fontSize: 13,
+                        letterSpacing: 1.6,
+                        color: Color(0xFFA89150),
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: 16),
-                  SegmentosContas(contaAtual: passo.conta, totalContas: passo.totalContas, cores: noite),
+                  SegmentosContas(
+                    contaAtual: passo.conta,
+                    totalContas: passo.totalContas,
+                    cores: noite,
+                  ),
                 ],
                 const Spacer(),
-                const Text('Volume + avança · Volume − volta',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 14,
-                        color: Color(0xFFA89150))),
+                const Text(
+                  'Volume + avança · Volume − volta',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                    color: Color(0xFFA89150),
+                  ),
+                ),
                 const SizedBox(height: 4),
-                const Text('Toque longo na tela também avança',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 14,
-                        color: Color(0xFFA89150))),
+                const Text(
+                  'Toque longo na tela também avança',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                    color: Color(0xFFA89150),
+                  ),
+                ),
                 const SizedBox(height: 4),
-                const Text('Toque duplo para sair',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 14,
-                        color: Color(0xFFA89150))),
+                const Text(
+                  'Toque duplo para sair',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 14,
+                    color: Color(0xFFA89150),
+                  ),
+                ),
               ],
             ),
           ),

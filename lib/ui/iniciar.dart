@@ -30,19 +30,22 @@ Future<void> prepararTelaApagada(BuildContext context, ModoOracao modo) async {
     builder: (ctx) => AlertDialog(
       title: const Text('Rezar com a tela apagada'),
       content: const Text(
-          'Para os botões de volume avançarem as contas com a tela '
-          'apagada e o celular no bolso, o Android precisa deixar o '
-          'Santo Terço rodando em segundo plano. Sem essa permissão, '
-          'o celular (principalmente Xiaomi/POCO) encerra o app e o '
-          'volume para de funcionar.\n\n'
-          'Na próxima tela, toque em "Permitir".'),
+        'Para os botões de volume avançarem as contas com a tela '
+        'apagada e o celular no bolso, o Android precisa deixar o '
+        'Santo Terço rodando em segundo plano. Sem essa permissão, '
+        'o celular (principalmente Xiaomi/POCO) encerra o app e o '
+        'volume para de funcionar.\n\n'
+        'Na próxima tela, toque em "Permitir".',
+      ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Agora não')),
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Agora não'),
+        ),
         TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Permitir')),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Permitir'),
+        ),
       ],
     ),
   );
@@ -108,11 +111,12 @@ class FolhaModo extends StatefulWidget {
   final TipoTerco tipo;
   final String grupo;
   final ModoOracao modoInicial;
-  const FolhaModo(
-      {super.key,
-      required this.tipo,
-      required this.grupo,
-      this.modoInicial = ModoOracao.volume});
+  const FolhaModo({
+    super.key,
+    required this.tipo,
+    required this.grupo,
+    this.modoInicial = ModoOracao.volume,
+  });
   @override
   State<FolhaModo> createState() => _FolhaModoState();
 }
@@ -129,91 +133,106 @@ class _FolhaModoState extends State<FolhaModo> {
   Widget build(BuildContext context) {
     final cores = coresDe(context);
     final settings = Settings.instance;
-    return Container(
-      decoration: BoxDecoration(
-        color: cores.superficie,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
+    return Material(
+      color: cores.superficie,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      clipBehavior: Clip.antiAlias,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.92,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
                     color: cores.borda,
-                    borderRadius: BorderRadius.circular(2))),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Escolha do modo',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              Text(
+                nomeDevocao(widget.tipo, widget.grupo),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Como você quer rezar? Dá para trocar a qualquer momento durante o terço.',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 16),
+              _opcao(
+                cores,
+                modo: ModoOracao.volume,
+                titulo: 'Botões de volume',
+                selo: 'RECOMENDADO',
+                descricao:
+                    'Volume + avança, volume − volta. Funciona com a tela apagada e o celular no bolso.',
+                icone: Icons.volume_up,
+              ),
+              _opcao(
+                cores,
+                modo: ModoOracao.toque,
+                titulo: 'Toque na tela',
+                descricao:
+                    'Toque em qualquer lugar para avançar, deslize para a direita para voltar. Também aceita o botão do fone.',
+                icone: Icons.touch_app,
+              ),
+              _opcao(
+                cores,
+                modo: ModoOracao.guiado,
+                titulo: 'Guiado pelo som',
+                descricao:
+                    'O app avança sozinho no seu ritmo, com um toque suave a cada conta, sino nas dezenas e narração opcional.',
+                icone: Icons.music_note,
+              ),
+              const SizedBox(height: 8),
+              SwitchListTile(
+                title: const Text('Vibração nas contas'),
+                value: settings.vibracao,
+                onChanged: (v) => settings.update(() => settings.vibracao = v),
+                contentPadding: EdgeInsets.zero,
+              ),
+              SwitchListTile(
+                title: const Text('Sons das contas'),
+                value: settings.sons,
+                onChanged: (v) => settings.update(() => settings.sons = v),
+                contentPadding: EdgeInsets.zero,
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context, _modo),
+                  child: const Text('Começar'),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          Text('Escolha do modo',
-              style: Theme.of(context).textTheme.headlineMedium),
-          Text(nomeDevocao(widget.tipo, widget.grupo),
-              style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 8),
-          Text(
-              'Como você quer rezar? Dá para trocar a qualquer momento durante o terço.',
-              style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: 16),
-          _opcao(
-            cores,
-            modo: ModoOracao.volume,
-            titulo: 'Botões de volume',
-            selo: 'RECOMENDADO',
-            descricao:
-                'Volume + avança, volume − volta. Funciona com a tela apagada e o celular no bolso.',
-            icone: Icons.volume_up,
-          ),
-          _opcao(
-            cores,
-            modo: ModoOracao.toque,
-            titulo: 'Toque na tela',
-            descricao:
-                'Toque em qualquer lugar para avançar, deslize para a direita para voltar. Também aceita o botão do fone.',
-            icone: Icons.touch_app,
-          ),
-          _opcao(
-            cores,
-            modo: ModoOracao.guiado,
-            titulo: 'Guiado pelo som',
-            descricao:
-                'O app avança sozinho no seu ritmo, com um toque suave a cada conta, sino nas dezenas e narração opcional.',
-            icone: Icons.music_note,
-          ),
-          const SizedBox(height: 8),
-          SwitchListTile(
-            title: const Text('Vibração nas contas'),
-            value: settings.vibracao,
-            onChanged: (v) => settings.update(() => settings.vibracao = v),
-            contentPadding: EdgeInsets.zero,
-          ),
-          SwitchListTile(
-            title: const Text('Sons das contas'),
-            value: settings.sons,
-            onChanged: (v) => settings.update(() => settings.sons = v),
-            contentPadding: EdgeInsets.zero,
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () => Navigator.pop(context, _modo),
-              child: const Text('Começar'),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _opcao(AppCores cores,
-      {required ModoOracao modo,
-      required String titulo,
-      String? selo,
-      required String descricao,
-      required IconData icone}) {
+  Widget _opcao(
+    AppCores cores, {
+    required ModoOracao modo,
+    required String titulo,
+    String? selo,
+    required String descricao,
+    required IconData icone,
+  }) {
     final selecionado = _modo == modo;
     return Card(
       color: selecionado ? cores.fundo : cores.superficie,
@@ -234,35 +253,43 @@ class _FolhaModoState extends State<FolhaModo> {
                     Row(
                       children: [
                         Flexible(
-                          child: Text(titulo,
-                              style: const TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600)),
+                          child: Text(
+                            titulo,
+                            style: const TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
                         if (selo != null) ...[
                           const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 2),
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: cores.primaria,
                               borderRadius: BorderRadius.circular(999),
                             ),
-                            child: Text(selo,
-                                style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: cores == pergaminho
-                                        ? const Color(0xFFF9F5EB)
-                                        : const Color(0xFF0F2340))),
+                            child: Text(
+                              selo,
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: corSobrePrimaria(cores),
+                              ),
+                            ),
                           ),
                         ],
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(descricao,
-                        style: Theme.of(context).textTheme.bodySmall),
+                    Text(
+                      descricao,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
                   ],
                 ),
               ),

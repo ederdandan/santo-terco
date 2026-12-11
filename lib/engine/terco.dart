@@ -90,107 +90,157 @@ String nomeGrupoPt(String grupo) {
 /// Estruturas e fontes: assets/data/DEVOCoes_FONTES.md.
 List<Passo> _aberturaMariana() {
   final passos = <Passo>[];
-  passos.add(const Passo(
-      fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'));
-  passos.add(const Passo(
-      fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'oferecimento', feedback: 'longo'));
-  passos.add(const Passo(
-      fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'creio', feedback: 'longo'));
-  passos.add(const Passo(
-      fase: 'contas_iniciais', dezena: 0, conta: 0, oracaoId: 'pai_nosso', feedback: 'longo'));
+  passos.add(
+    const Passo(
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'sinal_cruz',
+      feedback: 'longo',
+    ),
+  );
+  passos.add(
+    const Passo(
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'oferecimento',
+      feedback: 'longo',
+    ),
+  );
+  passos.add(
+    const Passo(
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'creio',
+      feedback: 'longo',
+    ),
+  );
+  passos.add(
+    const Passo(
+      fase: 'contas_iniciais',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'pai_nosso',
+      feedback: 'longo',
+    ),
+  );
   const intencoes = ['Fé', 'Esperança', 'Caridade'];
   for (var i = 0; i < 3; i++) {
-    passos.add(Passo(
+    passos.add(
+      Passo(
         fase: 'contas_iniciais',
         dezena: 0,
         conta: i + 1,
         totalContas: 3,
         oracaoId: 'ave_maria',
         feedback: 'curto',
-        tituloExtra: 'Ave-Maria (${intencoes[i]})'));
+        tituloExtra: 'Ave-Maria (${intencoes[i]})',
+      ),
+    );
   }
-  passos.add(const Passo(
-      fase: 'contas_iniciais', dezena: 0, conta: 0, oracaoId: 'gloria', feedback: 'longo'));
+  passos.add(
+    const Passo(
+      fase: 'contas_iniciais',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'gloria',
+      feedback: 'longo',
+    ),
+  );
   return passos;
 }
 
 /// As 5 dezenas de um conjunto mariano (12 passos por dezena).
 /// [secaoBase] desloca a numeração das barrinhas no Rosário completo.
-List<Passo> _dezenasGrupo(String grupo,
-    {int secaoBase = 0, int totalSecoes = 5}) {
+List<Passo> _dezenasGrupo(
+  String grupo, {
+  int secaoBase = 0,
+  int totalSecoes = 5,
+}) {
   final misterios = Repository.instance.misteriosDoGrupo(grupo);
   final passos = <Passo>[];
   for (var d = 0; d < 5; d++) {
     final mist = misterios.length > d ? misterios[d] : null;
     final secao = secaoBase + d + 1;
-    passos.add(Passo(
-      fase: 'dezena',
-      dezena: d + 1,
-      conta: 0,
-      secao: secao,
-      totalSecoes: totalSecoes,
-      grupo: grupo,
-      oracaoId: 'pai_nosso',
-      misterioId: mist?.id,
-      feedback: 'sino',
-      tituloExtra: 'Anúncio do mistério',
-    ));
-    for (var c = 1; c <= 10; c++) {
-      passos.add(Passo(
+    passos.add(
+      Passo(
         fase: 'dezena',
         dezena: d + 1,
-        conta: c,
+        conta: 0,
         secao: secao,
         totalSecoes: totalSecoes,
         grupo: grupo,
-        oracaoId: 'ave_maria',
+        oracaoId: 'pai_nosso',
         misterioId: mist?.id,
-        feedback: c == 5 ? 'curto_duplo' : 'curto',
-      ));
+        feedback: 'sino',
+        tituloExtra: 'Anúncio do mistério',
+      ),
+    );
+    for (var c = 1; c <= 10; c++) {
+      passos.add(
+        Passo(
+          fase: 'dezena',
+          dezena: d + 1,
+          conta: c,
+          secao: secao,
+          totalSecoes: totalSecoes,
+          grupo: grupo,
+          oracaoId: 'ave_maria',
+          misterioId: mist?.id,
+          feedback: c == 5 ? 'curto_duplo' : 'curto',
+        ),
+      );
     }
-    passos.add(Passo(
-      fase: 'dezena',
-      dezena: d + 1,
-      conta: 0,
-      secao: secao,
-      totalSecoes: totalSecoes,
-      grupo: grupo,
-      oracaoId: 'gloria',
-      misterioId: mist?.id,
-      feedback: 'longo',
-      oracoesExtras: const ['o_meu_jesus'],
-    ));
+    passos.add(
+      Passo(
+        fase: 'dezena',
+        dezena: d + 1,
+        conta: 0,
+        secao: secao,
+        totalSecoes: totalSecoes,
+        grupo: grupo,
+        oracaoId: 'gloria',
+        misterioId: mist?.id,
+        feedback: 'longo',
+        oracoesExtras: const ['o_meu_jesus'],
+      ),
+    );
   }
   return passos;
 }
 
 List<Passo> _encerramentoMariano() => const [
-      Passo(
-          fase: 'encerramento',
-          dezena: 0,
-          conta: 0,
-          oracaoId: 'infinitas_gracas',
-          feedback: 'longo'),
-      Passo(
-          fase: 'encerramento',
-          dezena: 0,
-          conta: 0,
-          oracaoId: 'salve_rainha',
-          feedback: 'longo'),
-      Passo(
-          fase: 'encerramento',
-          dezena: 0,
-          conta: 0,
-          oracaoId: 'sinal_cruz',
-          feedback: 'longo'),
-    ];
+  Passo(
+    fase: 'encerramento',
+    dezena: 0,
+    conta: 0,
+    oracaoId: 'infinitas_gracas',
+    feedback: 'longo',
+  ),
+  Passo(
+    fase: 'encerramento',
+    dezena: 0,
+    conta: 0,
+    oracaoId: 'salve_rainha',
+    feedback: 'longo',
+  ),
+  Passo(
+    fase: 'encerramento',
+    dezena: 0,
+    conta: 0,
+    oracaoId: 'sinal_cruz',
+    feedback: 'longo',
+  ),
+];
 
 /// Terço mariano de um conjunto: 71 passos.
 List<Passo> gerarPassosMariano(String grupo) => [
-      ..._aberturaMariana(),
-      ..._dezenasGrupo(grupo),
-      ..._encerramentoMariano(),
-    ];
+  ..._aberturaMariana(),
+  ..._dezenasGrupo(grupo),
+  ..._encerramentoMariano(),
+];
 
 /// Rosário completo: abertura e encerramento únicos.
 /// 3 terços = Gozosos → Dolorosos → Gloriosos (15 mistérios, 191 passos).
@@ -203,8 +253,7 @@ List<Passo> gerarPassosRosario(int tercos) {
   return [
     ..._aberturaMariana(),
     for (var i = 0; i < grupos.length; i++)
-      ..._dezenasGrupo(grupos[i],
-          secaoBase: i * 5, totalSecoes: totalSecoes),
+      ..._dezenasGrupo(grupos[i], secaoBase: i * 5, totalSecoes: totalSecoes),
     ..._encerramentoMariano(),
   ];
 }
@@ -212,45 +261,89 @@ List<Passo> gerarPassosRosario(int tercos) {
 /// Divina Misericórdia: 63 passos.
 List<Passo> gerarPassosMisericordia() {
   final passos = <Passo>[];
-  passos.add(const Passo(
-      fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'));
-  passos.add(const Passo(
-      fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'pai_nosso', feedback: 'longo'));
-  passos.add(const Passo(
-      fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'ave_maria', feedback: 'curto'));
-  passos.add(const Passo(
-      fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'creio', feedback: 'longo'));
+  passos.add(
+    const Passo(
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'sinal_cruz',
+      feedback: 'longo',
+    ),
+  );
+  passos.add(
+    const Passo(
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'pai_nosso',
+      feedback: 'longo',
+    ),
+  );
+  passos.add(
+    const Passo(
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'ave_maria',
+      feedback: 'curto',
+    ),
+  );
+  passos.add(
+    const Passo(
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'creio',
+      feedback: 'longo',
+    ),
+  );
   for (var d = 1; d <= 5; d++) {
-    passos.add(Passo(
+    passos.add(
+      Passo(
         fase: 'dezena',
         dezena: d,
         conta: 0,
         secao: d,
         totalSecoes: 5,
         oracaoId: 'eterno_pai',
-        feedback: 'longo'));
+        feedback: 'longo',
+      ),
+    );
     for (var c = 1; c <= 10; c++) {
-      passos.add(Passo(
+      passos.add(
+        Passo(
           fase: 'dezena',
           dezena: d,
           conta: c,
           secao: d,
           totalSecoes: 5,
           oracaoId: 'pela_dolorosa_paixao',
-          feedback: c == 5 ? 'curto_duplo' : 'curto'));
+          feedback: c == 5 ? 'curto_duplo' : 'curto',
+        ),
+      );
     }
   }
   for (var i = 0; i < 3; i++) {
-    passos.add(Passo(
+    passos.add(
+      Passo(
         fase: 'encerramento',
         dezena: 0,
         conta: 0,
         oracaoId: 'deus_santo',
         feedback: 'longo',
-        tituloExtra: 'Deus Santo (${i + 1}/3)'));
+        tituloExtra: 'Deus Santo (${i + 1}/3)',
+      ),
+    );
   }
-  passos.add(const Passo(
-      fase: 'encerramento', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'));
+  passos.add(
+    const Passo(
+      fase: 'encerramento',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'sinal_cruz',
+      feedback: 'longo',
+    ),
+  );
   return passos;
 }
 
@@ -260,26 +353,47 @@ List<Passo> gerarPassosMisericordia() {
 /// (Miguel, Gabriel, Rafael, Anjo da Guarda), oração final e Sinal.
 List<Passo> gerarPassosSaoMiguel() {
   const coros = [
-    'serafins', 'querubins', 'tronos', 'dominacoes', 'potestades',
-    'virtudes', 'principados', 'arcanjos', 'anjos',
+    'serafins',
+    'querubins',
+    'tronos',
+    'dominacoes',
+    'potestades',
+    'virtudes',
+    'principados',
+    'arcanjos',
+    'anjos',
   ];
   const nomes = [
-    'Serafins', 'Querubins', 'Tronos', 'Dominações', 'Potestades',
-    'Virtudes', 'Principados', 'Arcanjos', 'Anjos',
+    'Serafins',
+    'Querubins',
+    'Tronos',
+    'Dominações',
+    'Potestades',
+    'Virtudes',
+    'Principados',
+    'Arcanjos',
+    'Anjos',
   ];
   final passos = <Passo>[
     const Passo(
-        fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'),
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'sinal_cruz',
+      feedback: 'longo',
+    ),
     const Passo(
-        fase: 'abertura',
-        dezena: 0,
-        conta: 0,
-        oracaoId: 'deus_vinde',
-        feedback: 'longo',
-        oracoesExtras: ['gloria']),
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'deus_vinde',
+      feedback: 'longo',
+      oracoesExtras: ['gloria'],
+    ),
   ];
   for (var i = 0; i < 9; i++) {
-    passos.add(Passo(
+    passos.add(
+      Passo(
         fase: 'dezena',
         dezena: i + 1,
         conta: 0,
@@ -288,8 +402,11 @@ List<Passo> gerarPassosSaoMiguel() {
         oracaoId: 'miguel_${coros[i]}',
         misterioId: 'sao_miguel',
         feedback: 'sino',
-        tituloExtra: '${i + 1}ª saudação — ${nomes[i]}'));
-    passos.add(Passo(
+        tituloExtra: '${i + 1}ª saudação — ${nomes[i]}',
+      ),
+    );
+    passos.add(
+      Passo(
         fase: 'dezena',
         dezena: i + 1,
         conta: 0,
@@ -297,9 +414,12 @@ List<Passo> gerarPassosSaoMiguel() {
         totalSecoes: 9,
         oracaoId: 'pai_nosso',
         misterioId: 'sao_miguel',
-        feedback: 'longo'));
+        feedback: 'longo',
+      ),
+    );
     for (var c = 1; c <= 3; c++) {
-      passos.add(Passo(
+      passos.add(
+        Passo(
           fase: 'dezena',
           dezena: i + 1,
           conta: c,
@@ -308,7 +428,9 @@ List<Passo> gerarPassosSaoMiguel() {
           totalSecoes: 9,
           oracaoId: 'ave_maria',
           misterioId: 'sao_miguel',
-          feedback: 'curto'));
+          feedback: 'curto',
+        ),
+      );
     }
   }
   const finais = [
@@ -318,22 +440,35 @@ List<Passo> gerarPassosSaoMiguel() {
     'Anjo da Guarda',
   ];
   for (final quem in finais) {
-    passos.add(Passo(
+    passos.add(
+      Passo(
         fase: 'encerramento',
         dezena: 0,
         conta: 0,
         oracaoId: 'pai_nosso',
         feedback: 'longo',
-        tituloExtra: 'Pai-Nosso em honra de $quem'));
+        tituloExtra: 'Pai-Nosso em honra de $quem',
+      ),
+    );
   }
-  passos.add(const Passo(
+  passos.add(
+    const Passo(
       fase: 'encerramento',
       dezena: 0,
       conta: 0,
       oracaoId: 'miguel_oracao_final',
-      feedback: 'longo'));
-  passos.add(const Passo(
-      fase: 'encerramento', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'));
+      feedback: 'longo',
+    ),
+  );
+  passos.add(
+    const Passo(
+      fase: 'encerramento',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'sinal_cruz',
+      feedback: 'longo',
+    ),
+  );
   return passos;
 }
 
@@ -350,37 +485,60 @@ List<Passo> gerarPassosSaoJose() {
   ];
   final passos = <Passo>[
     const Passo(
-        fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'),
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'sinal_cruz',
+      feedback: 'longo',
+    ),
     const Passo(
-        fase: 'abertura',
-        dezena: 0,
-        conta: 0,
-        oracaoId: 'oferecimento_jose',
-        feedback: 'longo'),
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'oferecimento_jose',
+      feedback: 'longo',
+    ),
     const Passo(
-        fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'creio', feedback: 'longo'),
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'creio',
+      feedback: 'longo',
+    ),
     const Passo(
-        fase: 'contas_iniciais',
-        dezena: 0,
-        conta: 0,
-        oracaoId: 'pai_nosso',
-        feedback: 'longo'),
+      fase: 'contas_iniciais',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'pai_nosso',
+      feedback: 'longo',
+    ),
   ];
   const intencoes = ['Fé', 'Esperança', 'Caridade'];
   for (var i = 0; i < 3; i++) {
-    passos.add(Passo(
+    passos.add(
+      Passo(
         fase: 'contas_iniciais',
         dezena: 0,
         conta: i + 1,
         totalContas: 3,
         oracaoId: 'ave_maria',
         feedback: 'curto',
-        tituloExtra: 'Ave-Maria (${intencoes[i]})'));
+        tituloExtra: 'Ave-Maria (${intencoes[i]})',
+      ),
+    );
   }
-  passos.add(const Passo(
-      fase: 'contas_iniciais', dezena: 0, conta: 0, oracaoId: 'gloria', feedback: 'longo'));
+  passos.add(
+    const Passo(
+      fase: 'contas_iniciais',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'gloria',
+      feedback: 'longo',
+    ),
+  );
   for (var d = 1; d <= 5; d++) {
-    passos.add(Passo(
+    passos.add(
+      Passo(
         fase: 'dezena',
         dezena: d,
         conta: 0,
@@ -389,9 +547,12 @@ List<Passo> gerarPassosSaoJose() {
         oracaoId: 'meu_glorioso_jose',
         misterioId: 'gozosos_3',
         feedback: 'sino',
-        tituloExtra: misterios[d - 1]));
+        tituloExtra: misterios[d - 1],
+      ),
+    );
     for (var c = 1; c <= 10; c++) {
-      passos.add(Passo(
+      passos.add(
+        Passo(
           fase: 'dezena',
           dezena: d,
           conta: c,
@@ -399,9 +560,12 @@ List<Passo> gerarPassosSaoJose() {
           totalSecoes: 5,
           oracaoId: 'jose_valei_me',
           misterioId: 'gozosos_3',
-          feedback: c == 5 ? 'curto_duplo' : 'curto'));
+          feedback: c == 5 ? 'curto_duplo' : 'curto',
+        ),
+      );
     }
-    passos.add(Passo(
+    passos.add(
+      Passo(
         fase: 'dezena',
         dezena: d,
         conta: 0,
@@ -410,16 +574,28 @@ List<Passo> gerarPassosSaoJose() {
         oracaoId: 'gloria',
         misterioId: 'gozosos_3',
         feedback: 'longo',
-        oracoesExtras: const ['jose_rogai']));
+        oracoesExtras: const ['jose_rogai'],
+      ),
+    );
   }
-  passos.add(const Passo(
+  passos.add(
+    const Passo(
       fase: 'encerramento',
       dezena: 0,
       conta: 0,
       oracaoId: 'oremos_jose',
-      feedback: 'longo'));
-  passos.add(const Passo(
-      fase: 'encerramento', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'));
+      feedback: 'longo',
+    ),
+  );
+  passos.add(
+    const Passo(
+      fase: 'encerramento',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'sinal_cruz',
+      feedback: 'longo',
+    ),
+  );
   return passos;
 }
 
@@ -438,16 +614,23 @@ List<Passo> gerarPassosLagrimas() {
   ];
   final passos = <Passo>[
     const Passo(
-        fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'),
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'sinal_cruz',
+      feedback: 'longo',
+    ),
     const Passo(
-        fase: 'abertura',
-        dezena: 0,
-        conta: 0,
-        oracaoId: 'lagrimas_inicial',
-        feedback: 'longo'),
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'lagrimas_inicial',
+      feedback: 'longo',
+    ),
   ];
   for (var d = 1; d <= 7; d++) {
-    passos.add(Passo(
+    passos.add(
+      Passo(
         fase: 'dezena',
         dezena: d,
         conta: 0,
@@ -456,9 +639,12 @@ List<Passo> gerarPassosLagrimas() {
         oracaoId: 'lagrimas_grande',
         misterioId: 'dolorosos_6',
         feedback: 'sino',
-        tituloExtra: dores[d - 1]));
+        tituloExtra: dores[d - 1],
+      ),
+    );
     for (var c = 1; c <= 7; c++) {
-      passos.add(Passo(
+      passos.add(
+        Passo(
           fase: 'dezena',
           dezena: d,
           conta: c,
@@ -467,26 +653,41 @@ List<Passo> gerarPassosLagrimas() {
           totalSecoes: 7,
           oracaoId: 'lagrimas_pequena',
           misterioId: 'dolorosos_6',
-          feedback: c == 4 ? 'curto_duplo' : 'curto'));
+          feedback: c == 4 ? 'curto_duplo' : 'curto',
+        ),
+      );
     }
   }
   for (var i = 0; i < 3; i++) {
-    passos.add(Passo(
+    passos.add(
+      Passo(
         fase: 'encerramento',
         dezena: 0,
         conta: 0,
         oracaoId: 'lagrimas_grande',
         feedback: 'longo',
-        tituloExtra: 'Vede, ó Jesus (${i + 1}/3)'));
+        tituloExtra: 'Vede, ó Jesus (${i + 1}/3)',
+      ),
+    );
   }
-  passos.add(const Passo(
+  passos.add(
+    const Passo(
       fase: 'encerramento',
       dezena: 0,
       conta: 0,
       oracaoId: 'lagrimas_final',
-      feedback: 'longo'));
-  passos.add(const Passo(
-      fase: 'encerramento', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'));
+      feedback: 'longo',
+    ),
+  );
+  passos.add(
+    const Passo(
+      fase: 'encerramento',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'sinal_cruz',
+      feedback: 'longo',
+    ),
+  );
   return passos;
 }
 
@@ -496,40 +697,72 @@ List<Passo> gerarPassosLagrimas() {
 /// 3 Glórias finais e Sinal.
 List<Passo> gerarPassosEspiritoSanto() {
   const dons = [
-    'sabedoria', 'entendimento', 'conselho', 'fortaleza',
-    'ciencia', 'piedade', 'temor',
+    'sabedoria',
+    'entendimento',
+    'conselho',
+    'fortaleza',
+    'ciencia',
+    'piedade',
+    'temor',
   ];
   const nomes = [
-    'Sabedoria', 'Entendimento', 'Conselho', 'Fortaleza',
-    'Ciência', 'Piedade', 'Temor de Deus',
+    'Sabedoria',
+    'Entendimento',
+    'Conselho',
+    'Fortaleza',
+    'Ciência',
+    'Piedade',
+    'Temor de Deus',
   ];
   final passos = <Passo>[
     const Passo(
-        fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'),
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'sinal_cruz',
+      feedback: 'longo',
+    ),
     const Passo(
-        fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'creio', feedback: 'longo'),
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'creio',
+      feedback: 'longo',
+    ),
     const Passo(
-        fase: 'contas_iniciais',
-        dezena: 0,
-        conta: 0,
-        oracaoId: 'pai_nosso',
-        feedback: 'longo'),
+      fase: 'contas_iniciais',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'pai_nosso',
+      feedback: 'longo',
+    ),
   ];
   const intencoes = ['Fé', 'Esperança', 'Caridade'];
   for (var i = 0; i < 3; i++) {
-    passos.add(Passo(
+    passos.add(
+      Passo(
         fase: 'contas_iniciais',
         dezena: 0,
         conta: i + 1,
         totalContas: 3,
         oracaoId: 'ave_maria',
         feedback: 'curto',
-        tituloExtra: 'Ave-Maria (${intencoes[i]})'));
+        tituloExtra: 'Ave-Maria (${intencoes[i]})',
+      ),
+    );
   }
-  passos.add(const Passo(
-      fase: 'contas_iniciais', dezena: 0, conta: 0, oracaoId: 'gloria', feedback: 'longo'));
+  passos.add(
+    const Passo(
+      fase: 'contas_iniciais',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'gloria',
+      feedback: 'longo',
+    ),
+  );
   for (var d = 1; d <= 7; d++) {
-    passos.add(Passo(
+    passos.add(
+      Passo(
         fase: 'dezena',
         dezena: d,
         conta: 0,
@@ -541,9 +774,12 @@ List<Passo> gerarPassosEspiritoSanto() {
         tituloExtra: 'º Mistério — Dom da ${nomes[d - 1]}'
             .replaceFirst('Dom da Temor', 'Dom do Temor')
             .replaceFirst('Dom da Entendimento', 'Dom do Entendimento')
-            .replaceFirst('Dom da Conselho', 'Dom do Conselho')));
+            .replaceFirst('Dom da Conselho', 'Dom do Conselho'),
+      ),
+    );
     for (var c = 1; c <= 7; c++) {
-      passos.add(Passo(
+      passos.add(
+        Passo(
           fase: 'dezena',
           dezena: d,
           conta: c,
@@ -552,20 +788,32 @@ List<Passo> gerarPassosEspiritoSanto() {
           totalSecoes: 7,
           oracaoId: 'vinde_espirito',
           misterioId: 'gloriosos_3',
-          feedback: c == 4 ? 'curto_duplo' : 'curto'));
+          feedback: c == 4 ? 'curto_duplo' : 'curto',
+        ),
+      );
     }
   }
   for (var i = 0; i < 3; i++) {
-    passos.add(Passo(
+    passos.add(
+      Passo(
         fase: 'encerramento',
         dezena: 0,
         conta: 0,
         oracaoId: 'gloria',
         feedback: 'longo',
-        tituloExtra: 'Glória ao Pai (${i + 1}/3)'));
+        tituloExtra: 'Glória ao Pai (${i + 1}/3)',
+      ),
+    );
   }
-  passos.add(const Passo(
-      fase: 'encerramento', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'));
+  passos.add(
+    const Passo(
+      fase: 'encerramento',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'sinal_cruz',
+      feedback: 'longo',
+    ),
+  );
   return passos;
 }
 
@@ -575,16 +823,23 @@ List<Passo> gerarPassosEspiritoSanto() {
 List<Passo> gerarPassosSantaTeresinha() {
   final passos = <Passo>[
     const Passo(
-        fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'),
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'sinal_cruz',
+      feedback: 'longo',
+    ),
     const Passo(
-        fase: 'abertura',
-        dezena: 0,
-        conta: 0,
-        oracaoId: 'teresinha_inicial',
-        feedback: 'longo'),
+      fase: 'abertura',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'teresinha_inicial',
+      feedback: 'longo',
+    ),
   ];
   for (var c = 1; c <= 24; c++) {
-    passos.add(Passo(
+    passos.add(
+      Passo(
         fase: 'dezena',
         dezena: 1,
         conta: c,
@@ -595,22 +850,37 @@ List<Passo> gerarPassosSantaTeresinha() {
         misterioId: 'santa_teresinha',
         feedback: c % 6 == 0 ? 'curto_duplo' : 'curto',
         tituloExtra: 'Glória $c de 24',
-        oracoesExtras: const ['teresinha_rogai']));
+        oracoesExtras: const ['teresinha_rogai'],
+      ),
+    );
   }
-  passos.add(const Passo(
+  passos.add(
+    const Passo(
       fase: 'encerramento',
       dezena: 0,
       conta: 0,
       oracaoId: 'pai_nosso',
-      feedback: 'longo'));
-  passos.add(const Passo(
+      feedback: 'longo',
+    ),
+  );
+  passos.add(
+    const Passo(
       fase: 'encerramento',
       dezena: 0,
       conta: 0,
       oracaoId: 'ave_maria',
-      feedback: 'curto'));
-  passos.add(const Passo(
-      fase: 'encerramento', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'));
+      feedback: 'curto',
+    ),
+  );
+  passos.add(
+    const Passo(
+      fase: 'encerramento',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'sinal_cruz',
+      feedback: 'longo',
+    ),
+  );
   return passos;
 }
 
@@ -638,22 +908,28 @@ List<Passo> gerarPassos(TipoTerco tipo, String grupo, {int livreTotal = 50}) {
       return gerarPassosSantaTeresinha();
     case TipoTerco.livre:
       return List.generate(
-          livreTotal,
-          (i) => Passo(
-              fase: 'dezena',
-              dezena: (i ~/ 10) + 1,
-              conta: (i % 10) + 1,
-              secao: (i ~/ 10) + 1,
-              totalSecoes: (livreTotal + 9) ~/ 10,
-              oracaoId: 'livre',
-              feedback: (i % 10 == 9) ? 'longo' : 'curto',
-              tituloExtra: 'Conta ${i + 1}'));
+        livreTotal,
+        (i) => Passo(
+          fase: 'dezena',
+          dezena: (i ~/ 10) + 1,
+          conta: (i % 10) + 1,
+          secao: (i ~/ 10) + 1,
+          totalSecoes: (livreTotal + 9) ~/ 10,
+          oracaoId: 'livre',
+          feedback: (i % 10 == 9) ? 'longo' : 'curto',
+          tituloExtra: 'Conta ${i + 1}',
+        ),
+      );
   }
 }
 
 /// Descrição de onde a oração parou, para o cartão "Continuar".
-String descricaoOndeParou(TipoTerco tipo, String grupo, int indice,
-    {int livreTotal = 50}) {
+String descricaoOndeParou(
+  TipoTerco tipo,
+  String grupo,
+  int indice, {
+  int livreTotal = 50,
+}) {
   final passos = gerarPassos(tipo, grupo, livreTotal: livreTotal);
   if (passos.isEmpty) return '';
   final i = indice.clamp(0, passos.length - 1);
@@ -667,7 +943,8 @@ String descricaoOndeParou(TipoTerco tipo, String grupo, int indice,
         ? ['gozosos', 'dolorosos', 'gloriosos']
         : ['gozosos', 'luminosos', 'dolorosos', 'gloriosos'];
     partes.add(
-        '${ordem.indexOf(p.grupo!) + 1}º terço · Mistérios ${nomeGrupoPt(p.grupo!)}');
+      '${ordem.indexOf(p.grupo!) + 1}º terço · Mistérios ${nomeGrupoPt(p.grupo!)}',
+    );
   }
   if (p.secao > 0 && p.totalSecoes > 0) {
     final rotulo = switch (tipo) {
@@ -691,7 +968,6 @@ class DevocaoInfo {
   final String nome;
   final String subtitulo;
   final String categoria;
-  final String icone; // glifo desenhado no cartão
   final int minutos;
   final String estrutura; // texto do detalhe
   const DevocaoInfo({
@@ -700,7 +976,6 @@ class DevocaoInfo {
     required this.nome,
     required this.subtitulo,
     required this.categoria,
-    required this.icone,
     required this.minutos,
     required this.estrutura,
   });
@@ -714,7 +989,6 @@ const catalogoDevocoes = <DevocaoInfo>[
     nome: 'Divina Misericórdia',
     subtitulo: '63 passos · ± 15 min',
     categoria: 'Misericórdia e Paixão',
-    icone: '✝',
     minutos: 15,
     estrutura:
         'Abertura com Pai-Nosso, Ave-Maria e Creio. Cinco dezenas: "Eterno Pai" '
@@ -728,7 +1002,6 @@ const catalogoDevocoes = <DevocaoInfo>[
     nome: 'Lágrimas de Nossa Senhora',
     subtitulo: '7 dores · ± 12 min',
     categoria: 'Misericórdia e Paixão',
-    icone: '💧',
     minutos: 12,
     estrutura:
         'Coroa das Lágrimas (Irmã Amália, Campinas). Oração inicial diante de '
@@ -744,7 +1017,6 @@ const catalogoDevocoes = <DevocaoInfo>[
     nome: 'São Miguel Arcanjo',
     subtitulo: 'Coroa Angélica · 9 coros · ± 15 min',
     categoria: 'Anjos e santos',
-    icone: '⚔',
     minutos: 15,
     estrutura:
         'Coroa Angélica: abertura "Deus, vinde em meu auxílio" com o Glória; '
@@ -760,7 +1032,6 @@ const catalogoDevocoes = <DevocaoInfo>[
     nome: 'São José',
     subtitulo: '5 mistérios · ± 15 min',
     categoria: 'Anjos e santos',
-    icone: '✿',
     minutos: 15,
     estrutura:
         'Estrutura do terço comum, meditando cinco mistérios da vida de São '
@@ -775,7 +1046,6 @@ const catalogoDevocoes = <DevocaoInfo>[
     nome: 'Santa Teresinha',
     subtitulo: '24 Glórias · ± 5 min',
     categoria: 'Anjos e santos',
-    icone: '🌹',
     minutos: 5,
     estrutura:
         'Terço das 24 Glórias: oração à Santíssima Trindade agradecendo os 24 '
@@ -790,7 +1060,6 @@ const catalogoDevocoes = <DevocaoInfo>[
     nome: 'Espírito Santo',
     subtitulo: '7 dons · ± 12 min',
     categoria: 'Espírito Santo',
-    icone: '🕊',
     minutos: 12,
     estrutura:
         'Terço dos sete dons: abertura com Creio, Pai-Nosso, três Ave-Marias e '
@@ -805,7 +1074,6 @@ const catalogoDevocoes = <DevocaoInfo>[
     nome: 'Terço Livre',
     subtitulo: 'Contador 1–N',
     categoria: 'Espírito Santo',
-    icone: '☰',
     minutos: 0,
     estrutura:
         'Contador livre de contas para a sua oração pessoal, no número que '
@@ -825,23 +1093,24 @@ class HistoricoItem {
   final String devocao;
   final int duracaoSegundos;
   final int tercos; // Rosário completo vale 3 ou 4
-  HistoricoItem(
-      {required this.data,
-      required this.devocao,
-      required this.duracaoSegundos,
-      this.tercos = 1});
+  HistoricoItem({
+    required this.data,
+    required this.devocao,
+    required this.duracaoSegundos,
+    this.tercos = 1,
+  });
   Map<String, dynamic> toJson() => {
-        'data': data.toIso8601String(),
-        'devocao': devocao,
-        'duracaoSegundos': duracaoSegundos,
-        'tercos': tercos,
-      };
+    'data': data.toIso8601String(),
+    'devocao': devocao,
+    'duracaoSegundos': duracaoSegundos,
+    'tercos': tercos,
+  };
   factory HistoricoItem.fromJson(Map<String, dynamic> j) => HistoricoItem(
-        data: DateTime.parse(j['data'] as String),
-        devocao: j['devocao'] as String,
-        duracaoSegundos: (j['duracaoSegundos'] as num).toInt(),
-        tercos: (j['tercos'] as num?)?.toInt() ?? 1,
-      );
+    data: DateTime.parse(j['data'] as String),
+    devocao: j['devocao'] as String,
+    duracaoSegundos: (j['duracaoSegundos'] as num).toInt(),
+    tercos: (j['tercos'] as num?)?.toInt() ?? 1,
+  );
 }
 
 /// Configurações persistentes (SharedPreferences).
@@ -883,13 +1152,15 @@ class Settings extends ChangeNotifier {
     imagensPropriasSubstituem = p.getBool('imagensPropriasSubstituem') ?? false;
     incluirMinhasImagens = p.getBool('incluirMinhasImagens') ?? false;
     tercoLivreN = p.getInt('tercoLivreN') ?? 50;
-    favoritas = p.getStringList('favoritas') ??
+    favoritas =
+        p.getStringList('favoritas') ??
         ['misericordia', 'sao_miguel', 'sao_jose'];
     final modos = p.getString('modosPorDevocao');
     if (modos != null) {
       try {
-        modosPorDevocao = (jsonDecode(modos) as Map<String, dynamic>)
-            .map((k, v) => MapEntry(k, (v as num).toInt()));
+        modosPorDevocao = (jsonDecode(modos) as Map<String, dynamic>).map(
+          (k, v) => MapEntry(k, (v as num).toInt()),
+        );
       } catch (_) {}
     }
     diasRezados = p.getStringList('diasRezados') ?? [];
@@ -923,7 +1194,9 @@ class Settings extends ChangeNotifier {
     await p.setString('modosPorDevocao', jsonEncode(modosPorDevocao));
     await p.setStringList('diasRezados', diasRezados);
     await p.setString(
-        'historico', jsonEncode(historico.map((e) => e.toJson()).toList()));
+      'historico',
+      jsonEncode(historico.map((e) => e.toJson()).toList()),
+    );
   }
 
   Future<void> update(void Function() fn) async {
@@ -934,12 +1207,13 @@ class Settings extends ChangeNotifier {
 
   int get sequenciaDias {
     if (diasRezados.isEmpty) return 0;
-    final dias = diasRezados
-        .map((s) => DateTime.parse(s))
-        .map((d) => DateTime(d.year, d.month, d.day))
-        .toSet()
-        .toList()
-      ..sort();
+    final dias =
+        diasRezados
+            .map((s) => DateTime.parse(s))
+            .map((d) => DateTime(d.year, d.month, d.day))
+            .toSet()
+            .toList()
+          ..sort();
     var seq = 1;
     for (var i = dias.length - 1; i > 0; i--) {
       if (dias[i].difference(dias[i - 1]).inDays == 1) {
@@ -966,8 +1240,7 @@ class Settings extends ChangeNotifier {
   static String _chaveDia(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  int get totalTercos =>
-      historico.fold(0, (soma, h) => soma + h.tercos);
+  int get totalTercos => historico.fold(0, (soma, h) => soma + h.tercos);
 
   bool ehFavorita(String id) => favoritas.contains(id);
 
@@ -994,16 +1267,20 @@ class Settings extends ChangeNotifier {
     await update(() => modosPorDevocao[id] = modo.index);
   }
 
-  Future<void> registrarConclusao(
-      {required DateTime inicio,
-      required String devocao,
-      int tercos = 1}) async {
+  Future<void> registrarConclusao({
+    required DateTime inicio,
+    required String devocao,
+    int tercos = 1,
+  }) async {
     final duracao = DateTime.now().difference(inicio).inSeconds;
-    historico.add(HistoricoItem(
+    historico.add(
+      HistoricoItem(
         data: inicio,
         devocao: devocao,
         duracaoSegundos: duracao,
-        tercos: tercos));
+        tercos: tercos,
+      ),
+    );
     final chave = _chaveDia(inicio);
     if (!diasRezados.contains(chave)) diasRezados.add(chave);
     notifyListeners();
@@ -1079,7 +1356,8 @@ class TercoController extends ChangeNotifier {
     final mid = p.misterioId!;
     final lista = Repository.instance.imagensDe(mid);
     if (lista.isEmpty) return null;
-    final ordem = ordemImagens[mid] ??
+    final ordem =
+        ordemImagens[mid] ??
         ordemImagens[_chaveCurta(mid)] ??
         List.generate(lista.length, (i) => i);
     int pos;
@@ -1089,8 +1367,8 @@ class TercoController extends ChangeNotifier {
         p.secao > 0) {
       // Devoções: a imagem gira a cada seção (coro, dor, dom, Glória).
       pos = (p.secao - 1) % lista.length;
-      final ordemDev = ordemImagens[mid] ??
-          List.generate(lista.length, (i) => i);
+      final ordemDev =
+          ordemImagens[mid] ?? List.generate(lista.length, (i) => i);
       return lista[ordemDev[pos.clamp(0, ordemDev.length - 1)]];
     }
     pos = posicaoImagem(p.conta, lista.length);
@@ -1119,12 +1397,13 @@ class TercoController extends ChangeNotifier {
     return '${curto[m.grupo]}_${m.numero}';
   }
 
-  Future<void> iniciar(
-      {required TipoTerco tipo,
-      required String grupo,
-      required ModoOracao modo,
-      int? continuarDe,
-      int? livreTotal}) async {
+  Future<void> iniciar({
+    required TipoTerco tipo,
+    required String grupo,
+    required ModoOracao modo,
+    int? continuarDe,
+    int? livreTotal,
+  }) async {
     this.tipo = tipo;
     this.grupo = grupo;
     this.modo = modo;
@@ -1177,12 +1456,15 @@ class TercoController extends ChangeNotifier {
       aguardandoTransicao = true;
       proximoGrupoTransicao = passos[indice + 1].grupo;
       _timerGuiado?.cancel();
-      onPasso?.call(const Passo(
+      onPasso?.call(
+        const Passo(
           fase: 'transicao',
           dezena: 0,
           conta: 0,
           oracaoId: 'transicao',
-          feedback: 'sino'));
+          feedback: 'sino',
+        ),
+      );
       notifyListeners();
       return;
     }
@@ -1256,7 +1538,10 @@ class TercoController extends ChangeNotifier {
     ativo = false;
     final devocao = nomeDevocao(tipo, grupo);
     await Settings.instance.registrarConclusao(
-        inicio: inicio, devocao: devocao, tercos: tercosDaDevocao(tipo));
+      inicio: inicio,
+      devocao: devocao,
+      tercos: tercosDaDevocao(tipo),
+    );
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('progresso');
     onConcluir?.call();
@@ -1283,16 +1568,17 @@ class TercoController extends ChangeNotifier {
   Future<void> _salvarProgresso() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-        'progresso',
-        jsonEncode({
-          'tipo': tipo.index,
-          'grupo': grupo,
-          'modo': modo.index,
-          'indice': indice,
-          'total': passos.length,
-          'inicio': inicio.toIso8601String(),
-          'livreTotal': tercoLivreTotal,
-        }));
+      'progresso',
+      jsonEncode({
+        'tipo': tipo.index,
+        'grupo': grupo,
+        'modo': modo.index,
+        'indice': indice,
+        'total': passos.length,
+        'inicio': inicio.toIso8601String(),
+        'livreTotal': tercoLivreTotal,
+      }),
+    );
   }
 
   /// Progresso salvo há menos de 24 h, se houver.

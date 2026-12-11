@@ -1,7 +1,7 @@
 name: santo_terco
 description: "Santo Terço — reze o terço sem olhar para a tela: botões de volume com a tela apagada, toque ou modo guiado, com pinturas sacras dos mistérios."
 publish_to: "none"
-version: 1.2.0+8
+version: 1.2.1+9
 
 environment:
   sdk: ^3.11.0

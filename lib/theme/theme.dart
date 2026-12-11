@@ -56,6 +56,12 @@ const noite = AppCores(
 );
 
 const List<AppCores> temas = [pergaminho, azulMariano, noite];
+
+/// Cor de texto/ícone sobre a cor primária, pelo contraste dela
+/// (bordô pede texto claro; dourado dos temas escuros pede texto escuro).
+Color corSobrePrimaria(AppCores c) => c.primaria.computeLuminance() > 0.35
+    ? const Color(0xFF0F2340)
+    : const Color(0xFFF9F5EB);
 const List<String> nomesTemas = ['Pergaminho', 'Azul Mariano', 'Noite'];
 
 ThemeData temaApp(int indiceTema, int tamanhoTexto) {
@@ -69,7 +75,9 @@ ThemeData temaApp(int indiceTema, int tamanhoTexto) {
     colorScheme: ColorScheme(
       brightness: escuro ? Brightness.dark : Brightness.light,
       primary: c.primaria,
-      onPrimary: indiceTema == 0 ? const Color(0xFFF9F5EB) : const Color(0xFF0F2340),
+      onPrimary: indiceTema == 0
+          ? const Color(0xFFF9F5EB)
+          : const Color(0xFF0F2340),
       secondary: c.dourado,
       onSecondary: c.fundo,
       error: const Color(0xFFB3261E),
@@ -80,44 +88,63 @@ ThemeData temaApp(int indiceTema, int tamanhoTexto) {
     fontFamily: 'Inter',
     textTheme: TextTheme(
       displayLarge: TextStyle(
-          fontFamily: 'Cormorant Garamond',
-          fontSize: 96 * fator,
-          fontWeight: FontWeight.w600,
-          color: c.texto),
+        fontFamily: 'Cormorant Garamond',
+        fontSize: 96 * fator,
+        fontWeight: FontWeight.w600,
+        color: c.texto,
+      ),
       headlineLarge: TextStyle(
-          fontFamily: 'Cormorant Garamond',
-          fontSize: 36 * fator,
-          fontWeight: FontWeight.w600,
-          color: c.texto),
+        fontFamily: 'Cormorant Garamond',
+        fontSize: 36 * fator,
+        fontWeight: FontWeight.w600,
+        color: c.texto,
+      ),
       headlineMedium: TextStyle(
-          fontFamily: 'Cormorant Garamond',
-          fontSize: 26 * fator,
-          fontWeight: FontWeight.w600,
-          color: c.texto),
+        fontFamily: 'Cormorant Garamond',
+        fontSize: 26 * fator,
+        fontWeight: FontWeight.w600,
+        color: c.texto,
+      ),
       titleLarge: TextStyle(
-          fontFamily: 'Cormorant Garamond',
-          fontSize: 21 * fator,
-          fontWeight: FontWeight.w600,
-          color: c.texto),
+        fontFamily: 'Cormorant Garamond',
+        fontSize: 21 * fator,
+        fontWeight: FontWeight.w600,
+        color: c.texto,
+      ),
+      titleMedium: TextStyle(
+        fontSize: 17 * fator,
+        fontWeight: FontWeight.w600,
+        color: c.texto,
+        height: 1.25,
+      ),
+      titleSmall: TextStyle(
+        fontSize: 15 * fator,
+        fontWeight: FontWeight.w600,
+        color: c.texto,
+        height: 1.25,
+      ),
       bodyLarge: TextStyle(
-          fontFamily: 'Cormorant Garamond',
-          fontSize: 20 * fator,
-          color: c.texto,
-          height: 1.45),
+        fontFamily: 'Cormorant Garamond',
+        fontSize: 20 * fator,
+        color: c.texto,
+        height: 1.45,
+      ),
       bodyMedium: TextStyle(fontSize: 16 * fator, color: c.texto),
       bodySmall: TextStyle(fontSize: 14 * fator, color: c.textoSecundario),
       labelLarge: TextStyle(
-          fontFamily: 'Cinzel',
-          fontSize: 13 * fator,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 1.6,
-          color: c.douradoTextoPequeno),
+        fontFamily: 'Cinzel',
+        fontSize: 13 * fator,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 1.6,
+        color: c.douradoTextoPequeno,
+      ),
       labelMedium: TextStyle(
-          fontFamily: 'Cinzel',
-          fontSize: 11.5 * fator,
-          fontWeight: FontWeight.w500,
-          letterSpacing: 1.4,
-          color: c.douradoTextoPequeno),
+        fontFamily: 'Cinzel',
+        fontSize: 11.5 * fator,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 1.4,
+        color: c.douradoTextoPequeno,
+      ),
     ),
     appBarTheme: AppBarTheme(
       backgroundColor: c.fundo,
@@ -125,25 +152,69 @@ ThemeData temaApp(int indiceTema, int tamanhoTexto) {
       elevation: 0,
       centerTitle: true,
       titleTextStyle: TextStyle(
-          fontFamily: 'Cinzel',
-          fontSize: 14 * fator,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 1.6,
-          color: c.texto),
+        fontFamily: 'Cinzel',
+        fontSize: 14 * fator,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 1.6,
+        color: c.texto,
+      ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: c.primaria,
-        foregroundColor:
-            indiceTema == 0 ? const Color(0xFFF9F5EB) : const Color(0xFF0F2340),
+        foregroundColor: indiceTema == 0
+            ? const Color(0xFFF9F5EB)
+            : const Color(0xFF0F2340),
         minimumSize: const Size.fromHeight(56),
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         textStyle: const TextStyle(
-            fontFamily: 'Inter', fontSize: 16, fontWeight: FontWeight.w600),
+          fontFamily: 'Inter',
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: c.primaria,
+        side: BorderSide(color: c.primaria),
+        minimumSize: const Size.fromHeight(52),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        textStyle: const TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: c.primaria,
+        minimumSize: const Size(48, 48),
+        textStyle: const TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    ),
+    listTileTheme: ListTileThemeData(
+      minTileHeight: 56,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      titleTextStyle: TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 16 * fator,
+        color: c.texto,
+      ),
+      subtitleTextStyle: TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 14 * fator,
+        color: c.textoSecundario,
+        height: 1.35,
       ),
     ),
     cardTheme: CardThemeData(
+      margin: EdgeInsets.zero,
       color: c.superficie,
       elevation: 0,
       shape: RoundedRectangleBorder(
@@ -153,11 +224,13 @@ ThemeData temaApp(int indiceTema, int tamanhoTexto) {
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? c.primaria : null),
-      trackColor: WidgetStateProperty.resolveWith((s) =>
-          s.contains(WidgetState.selected)
-              ? c.primaria.withValues(alpha: 0.4)
-              : null),
+        (s) => s.contains(WidgetState.selected) ? c.primaria : null,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? c.primaria.withValues(alpha: 0.4)
+            : null,
+      ),
     ),
     sliderTheme: SliderThemeData(
       activeTrackColor: c.dourado,
