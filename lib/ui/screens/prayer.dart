@@ -1,0 +1,712 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import '../../data/repository.dart';
+import '../../engine/terco.dart';
+import '../../hardware/feedback.dart';
+import '../../main.dart' show aplicarWakeLock;
+import '../../theme/theme.dart';
+import '../widgets/common.dart';
+
+/// Tela do terço: cobre Abertura, Anúncio do mistério, Ave-Maria,
+/// Encerramento, Divina Misericórdia, Terço Livre, Modo bolso e Modo guiado.
+class PrayerScreen extends StatefulWidget {
+  const PrayerScreen({super.key});
+  @override
+  State<PrayerScreen> createState() => _PrayerScreenState();
+}
+
+class _PrayerScreenState extends State<PrayerScreen> {
+  final _controller = TercoController.instance;
+  Timer? _ticker; // atualiza a barra do modo guiado
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_onChange);
+    _controller.onConcluir = _irConclusao;
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && _controller.modo == ModoOracao.guiado) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    _controller.removeListener(_onChange);
+    super.dispose();
+  }
+
+  void _onChange() {
+    if (mounted) setState(() {});
+    aplicarWakeLock();
+  }
+
+  void _irConclusao() {
+    FeedbackService.instance.tocarSinoTriplo();
+    VolumeCanal.setAtivo(false);
+    aplicarWakeLock();
+    if (mounted) {
+      Navigator.pushReplacementNamed(context, '/conclusao');
+    }
+  }
+
+  Future<void> _sair() async {
+    final sair = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Sair do terço?'),
+        content: const Text('Sair e guardar o progresso?'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Continuar rezando')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Sair e guardar')),
+        ],
+      ),
+    );
+    if (sair == true) {
+      await _controller.sairESalvar();
+      await VolumeCanal.setAtivo(false);
+      await aplicarWakeLock();
+      if (mounted) Navigator.pop(context);
+    }
+  }
+
+  void _trocarModo() async {
+    final modos = ModoOracao.values;
+    final escolhido = await showModalBottomSheet<ModoOracao>(
+      context: context,
+      builder: (ctx) {
+        final cores = coresDe(ctx);
+        return Container(
+          color: cores.superficie,
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final m in modos)
+                ListTile(
+                  title: Text(nomeModo(m)),
+                  trailing: m == _controller.modo
+                      ? Icon(Icons.check, color: cores.primaria)
+                      : null,
+                  onTap: () => Navigator.pop(ctx, m),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+    if (escolhido != null) {
+      setState(() => _controller.modo = escolhido);
+      aplicarWakeLock();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = coresDe(context);
+    final c = _controller;
+    if (!c.ativo || c.passos.isEmpty) {
+      return Scaffold(
+          body: Center(
+              child: Text('Nenhum terço em andamento.',
+                  style: TextStyle(color: cores.texto))));
+    }
+    if (c.bolso) return _buildBolso(cores);
+    final passo = c.passoAtual;
+    final repo = Repository.instance;
+    final oracao = repo.oracoes[passo.oracaoId];
+    final misterio = passo.misterioId == null
+        ? null
+        : repo.misterioPorId(passo.misterioId!);
+    final ehGuiado = c.modo == ModoOracao.guiado;
+
+    return Scaffold(
+      body: SafeArea(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            if (c.modo == ModoOracao.toque) c.avancar();
+          },
+          onHorizontalDragEnd: (d) {
+            if (d.primaryVelocity != null && d.primaryVelocity! > 0) {
+              c.voltar();
+            }
+          },
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _topo(cores, misterio),
+                const SizedBox(height: 12),
+                BarrasDezenas(
+                    dezenaAtual:
+                        c.tipo == TipoTerco.mariano ? passo.dezena : 0,
+                    cores: cores),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (ehGuiado)
+                          _conteudoGuiado(cores, passo, misterio, oracao)
+                        else if (passo.fase == 'dezena' &&
+                            passo.oracaoId == 'pai_nosso' &&
+                            misterio != null)
+                          _conteudoAnuncio(cores, passo, misterio)
+                        else if (passo.fase == 'dezena' &&
+                            passo.conta > 0 &&
+                            misterio != null)
+                          _conteudoAveMaria(cores, passo, misterio, oracao)
+                        else
+                          _conteudoOracao(cores, passo, misterio, oracao),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (ehGuiado) _controlesGuiado(cores) else RodapeTerco(
+                  cores: cores,
+                  onVoltar: () => c.voltar(),
+                  onAvancar: () => c.avancar(),
+                  onBolso: () => setState(() => c.bolso = true),
+                  ultimoPasso: c.noUltimo,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _topo(AppCores cores, misterio) {
+    final c = _controller;
+    final titulo = c.tipo == TipoTerco.mariano
+        ? 'MISTÉRIOS ${nomeGrupoPt(c.grupo).toUpperCase()}'
+        : c.tipo == TipoTerco.misericordia
+            ? 'DIVINA MISERICÓRDIA'
+            : 'TERÇO LIVRE';
+    return Row(
+      children: [
+        IconButton(
+            icon: const Icon(Icons.close),
+            onPressed: _sair,
+            tooltip: 'Sair'),
+        Expanded(
+          child: Text(titulo,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.labelLarge),
+        ),
+        BadgeModo(
+            texto: nomeModo(c.modo), cores: cores, onTap: _trocarModo),
+      ],
+    );
+  }
+
+  /// Anúncio do mistério (tela 3): galeria grande + meditação + Pai-Nosso.
+  Widget _conteudoAnuncio(AppCores cores, passo, misterio) {
+    final repo = Repository.instance;
+    final imagens = repo.imagensDe(misterio.id);
+    final ordem = _controller.ordemImagens[misterio.id] ??
+        List.generate(imagens.length, (i) => i);
+    final paiNosso = repo.oracoes['pai_nosso'];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: 300,
+          child: PageView.builder(
+            itemCount: imagens.isEmpty ? 1 : imagens.length,
+            itemBuilder: (ctx, i) {
+              final im = imagens.isEmpty
+                  ? null
+                  : imagens[ordem[i.clamp(0, ordem.length - 1)]];
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: ImagemMisterio(
+                  imagem: im,
+                  tituloObra: misterio.titulo,
+                  indiceImagem: i,
+                  totalImagens: imagens.isEmpty ? 1 : imagens.length,
+                  cores: cores,
+                  altura: 300,
+                  onTap: () =>
+                      Navigator.pushNamed(context, '/imagem'),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text('${misterio.numero}º MISTÉRIO ${nomeGrupoPt(misterio.grupo).toUpperCase()}',
+            style: Theme.of(context).textTheme.labelLarge),
+        const SizedBox(height: 4),
+        Text(misterio.titulo,
+            style: Theme.of(context).textTheme.headlineMedium),
+        Text(misterio.referencia,
+            style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 14,
+                color: cores.textoSecundario)),
+        const SizedBox(height: 12),
+        Text(misterio.meditacao,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                fontStyle: FontStyle.italic)),
+        const SizedBox(height: 8),
+        RichText(
+          text: TextSpan(
+            style: Theme.of(context).textTheme.bodyMedium,
+            children: [
+              TextSpan(
+                  text: 'Fruto: ',
+                  style: TextStyle(
+                      fontWeight: FontWeight.w600, color: cores.texto)),
+              TextSpan(text: misterio.fruto),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        Text('PAI-NOSSO', style: Theme.of(context).textTheme.labelLarge),
+        const SizedBox(height: 6),
+        Text(paiNosso?.texto ?? '',
+            style: Theme.of(context).textTheme.bodyLarge),
+      ],
+    );
+  }
+
+  /// Ave-Maria (tela 4): imagem no topo + contador + frase + texto.
+  Widget _conteudoAveMaria(AppCores cores, passo, misterio, oracao) {
+    final repo = Repository.instance;
+    final imagens = repo.imagensDe(misterio.id);
+    final img = _controller.imagemAtual();
+    final idxImg = _controller.indiceImagemAtual();
+    final frase = misterio.frases.isEmpty
+        ? ''
+        : misterio.frases[idxImg % misterio.frases.length];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ImagemMisterio(
+          imagem: img,
+          tituloObra: misterio.titulo,
+          indiceImagem: idxImg,
+          totalImagens: imagens.isEmpty ? 1 : imagens.length,
+          cores: cores,
+          altura: 250,
+          onTap: () => Navigator.pushNamed(context, '/imagem'),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${passo.dezena}ª dezena · Ave-Maria',
+                      style: Theme.of(context).textTheme.bodySmall),
+                  Text(misterio.titulo,
+                      style:
+                          Theme.of(context).textTheme.headlineMedium),
+                ],
+              ),
+            ),
+            RichText(
+              text: TextSpan(
+                style: TextStyle(
+                    fontFamily: 'Cormorant Garamond',
+                    color: cores.texto),
+                children: [
+                  TextSpan(
+                      text: '${passo.conta}',
+                      style: const TextStyle(
+                          fontSize: 56, fontWeight: FontWeight.w600)),
+                  TextSpan(
+                      text: ' / 10',
+                      style: TextStyle(
+                          fontSize: 28, color: cores.textoSecundario)),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        SegmentosContas(contaAtual: passo.conta, cores: cores),
+        const SizedBox(height: 12),
+        if (frase.isNotEmpty)
+          Text('“$frase” · ${misterio.referencia}',
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  fontStyle: FontStyle.italic, color: cores.primaria)),
+        const SizedBox(height: 12),
+        Text(oracao?.texto ?? '',
+            style: Theme.of(context).textTheme.bodyLarge),
+      ],
+    );
+  }
+
+  /// Abertura, contas iniciais, Glória, encerramento, Misericórdia, Livre.
+  Widget _conteudoOracao(AppCores cores, passo, misterio, oracao) {
+    final c = _controller;
+    String titulo = oracao?.titulo ?? '';
+    if (passo.tituloExtra != null) titulo = passo.tituloExtra!;
+    if (c.tipo == TipoTerco.livre) {
+      titulo = 'Terço Livre';
+    }
+    String texto = oracao?.texto ?? '';
+    if (c.tipo == TipoTerco.livre) {
+      texto = '';
+    }
+    final extras = passo.oracoesExtras
+        .map((id) => Repository.instance.oracoes[id])
+        .whereType()
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (misterio != null) ...[
+          Text('${passo.dezena}ª dezena · ${misterio.titulo}',
+              style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 8),
+        ],
+        if (c.tipo == TipoTerco.livre) ...[
+          Center(
+            child: Text('${c.indice + 1}',
+                style: Theme.of(context).textTheme.displayLarge),
+          ),
+          Center(
+              child: Text('de ${c.tercoLivreTotal}',
+                  style: Theme.of(context).textTheme.bodyMedium)),
+          const SizedBox(height: 16),
+          SegmentosContas(contaAtual: passo.conta, cores: cores),
+          const SizedBox(height: 16),
+          const Center(
+              child: Text('Reze a sua oração em silêncio e avance.',
+                  textAlign: TextAlign.center)),
+        ] else ...[
+          Text(titulo.toUpperCase(),
+              style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 12),
+          Text(texto, style: Theme.of(context).textTheme.bodyLarge),
+          for (final e in extras) ...[
+            const SizedBox(height: 16),
+            Text(e.titulo.toUpperCase(),
+                style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 6),
+            Text(e.texto, style: Theme.of(context).textTheme.bodyLarge),
+          ],
+        ],
+        if (passo.fase == 'abertura' || passo.fase == 'encerramento') ...[
+          const SizedBox(height: 24),
+          Center(child: Medalhao(tamanho: 96, cores: cores)),
+          const SizedBox(height: 12),
+          Center(
+            child: Text(
+              passo.fase == 'abertura'
+                  ? 'Em nome do Pai e do Filho e do Espírito Santo.'
+                  : 'Que a Virgem Maria leve suas intenções ao coração de seu Filho.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  /// Modo guiado (tela 6).
+  Widget _conteudoGuiado(AppCores cores, passo, misterio, oracao) {
+    final c = _controller;
+    final total = Settings.instance.ritmoSegundos;
+    final resto = c.tempoRestantePasso.inSeconds;
+    final decorrido = (total - resto).clamp(0, total);
+    final texto = oracao?.texto ?? '';
+    final partes = texto.split('. ');
+    final destaque = partes.isNotEmpty ? '${partes.first}.' : texto;
+    final restoTexto =
+        partes.length > 1 ? partes.sublist(1).join('. ') : '';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (misterio != null)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: Container(
+                      width: 56,
+                      height: 56,
+                      color: cores.fundo,
+                      child: Icon(Icons.church_outlined,
+                          color: cores.dourado, size: 32),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${passo.dezena}ª dezena',
+                            style: Theme.of(context).textTheme.bodySmall),
+                        Text(misterio.titulo,
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineMedium),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        const SizedBox(height: 24),
+        Center(
+          child: RichText(
+            text: TextSpan(
+              style: TextStyle(
+                  fontFamily: 'Cormorant Garamond', color: cores.texto),
+              children: [
+                TextSpan(
+                    text: '${passo.conta > 0 ? passo.conta : c.indice + 1}',
+                    style: const TextStyle(
+                        fontSize: 72, fontWeight: FontWeight.w600)),
+                if (passo.conta > 0)
+                  TextSpan(
+                      text: ' / 10',
+                      style: TextStyle(
+                          fontSize: 32, color: cores.textoSecundario)),
+              ],
+            ),
+          ),
+        ),
+        Center(
+            child: Text((oracao?.titulo ?? '').toUpperCase(),
+                style: Theme.of(context).textTheme.labelLarge)),
+        const SizedBox(height: 16),
+        if (texto.isNotEmpty) ...[
+          Text(destaque,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge),
+          const SizedBox(height: 8),
+          Text(restoTexto,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: cores.textoSecundario.withValues(alpha: 0.55))),
+        ],
+        const SizedBox(height: 24),
+        LinearProgressIndicator(
+          value: total == 0 ? 0 : decorrido / total,
+          backgroundColor: cores.borda,
+          valueColor: AlwaysStoppedAnimation<Color>(cores.dourado),
+          minHeight: 6,
+          borderRadius: BorderRadius.circular(3),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(_formatar(decorrido),
+                style: Theme.of(context).textTheme.bodySmall),
+            Text(_formatar(total),
+                style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ),
+      ],
+    );
+  }
+
+  String _formatar(int s) =>
+      '0:${s.toString().padLeft(2, '0')}';
+
+  Widget _controlesGuiado(AppCores cores) {
+    final c = _controller;
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _botaoRedondo(cores, Icons.skip_previous, () => c.voltar()),
+            const SizedBox(width: 24),
+            SizedBox(
+              width: 76,
+              height: 76,
+              child: ElevatedButton(
+                onPressed: () {
+                  if (c.pausado) {
+                    c.retomarGuiado();
+                  } else {
+                    c.pausarGuiado();
+                  }
+                  setState(() {});
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: cores.dourado,
+                  foregroundColor: cores.fundo,
+                  padding: EdgeInsets.zero,
+                  shape: const CircleBorder(),
+                ),
+                child: Icon(c.pausado ? Icons.play_arrow : Icons.pause,
+                    size: 36),
+              ),
+            ),
+            const SizedBox(width: 24),
+            _botaoRedondo(cores, Icons.skip_next, () => c.avancar()),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Card(
+          child: Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    const Text('Ritmo'),
+                    Expanded(
+                      child: Slider(
+                        value: Settings.instance.ritmoSegundos.toDouble(),
+                        min: 8,
+                        max: 40,
+                        divisions: 32,
+                        label:
+                            '${Settings.instance.ritmoSegundos} s / conta',
+                        onChanged: (v) => Settings.instance.update(
+                            () => Settings.instance.ritmoSegundos =
+                                v.round()),
+                      ),
+                    ),
+                    Text('${Settings.instance.ritmoSegundos} s / conta'),
+                  ],
+                ),
+                SwitchListTile(
+                  title: const Text('Narração das orações'),
+                  value: Settings.instance.narracao,
+                  onChanged: (v) =>
+                      Settings.instance.update(() => Settings.instance.narracao = v),
+                  contentPadding: EdgeInsets.zero,
+                ),
+                SwitchListTile(
+                  title: const Text('Sino na troca de dezena'),
+                  value: Settings.instance.sons,
+                  onChanged: (v) =>
+                      Settings.instance.update(() => Settings.instance.sons = v),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _botaoRedondo(AppCores cores, IconData icone, VoidCallback onTap) {
+    return SizedBox(
+      width: 56,
+      height: 56,
+      child: OutlinedButton(
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          padding: EdgeInsets.zero,
+          side: BorderSide(color: cores.borda),
+          shape: const CircleBorder(),
+        ),
+        child: Icon(icone, color: cores.texto),
+      ),
+    );
+  }
+
+  /// Modo bolso (tela 5): fundo preto, âmbar, toque longo avança.
+  Widget _buildBolso(AppCores cores) {
+    final c = _controller;
+    final passo = c.passoAtual;
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: SafeArea(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onLongPress: () => c.avancar(),
+          onDoubleTap: () => setState(() => c.bolso = false),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('MODO BOLSO',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontFamily: 'Cinzel',
+                        fontSize: 13,
+                        letterSpacing: 1.6,
+                        color: Color(0xFFD4AF37))),
+                const SizedBox(height: 24),
+                if (passo.dezena > 0)
+                  Text('${passo.dezena}ª dezena · ${Repository.instance.misterioPorId(passo.misterioId ?? '')?.titulo ?? ''}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 15,
+                          color: Color(0xFFA89150))),
+                const Spacer(),
+                Center(
+                  child: Text(
+                    passo.conta > 0
+                        ? '${passo.conta} / 10'
+                        : 'Passo ${c.indice + 1} de ${c.totalPassos}',
+                    style: const TextStyle(
+                        fontFamily: 'Cormorant Garamond',
+                        fontSize: 96,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFFD4AF37)),
+                  ),
+                ),
+                if (passo.conta > 0) ...[
+                  const SizedBox(height: 8),
+                  const Center(
+                      child: Text('AVE-MARIA',
+                          style: TextStyle(
+                              fontFamily: 'Cinzel',
+                              fontSize: 13,
+                              letterSpacing: 1.6,
+                              color: Color(0xFFA89150)))),
+                  const SizedBox(height: 16),
+                  SegmentosContas(contaAtual: passo.conta, cores: noite),
+                ],
+                const Spacer(),
+                const Text('Volume + avança · Volume − volta',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 14,
+                        color: Color(0xFFA89150))),
+                const SizedBox(height: 4),
+                const Text('Toque longo na tela também avança',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 14,
+                        color: Color(0xFFA89150))),
+                const SizedBox(height: 4),
+                const Text('Toque duplo para sair',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 14,
+                        color: Color(0xFFA89150))),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

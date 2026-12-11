@@ -1,0 +1,856 @@
+[
+  {
+    "misterioId": "goz_1",
+    "arquivo": "images/misterios/goz_1/01.webp",
+    "obra": "Anunciação (San Marco)",
+    "artista": "Fra Angelico",
+    "ano": 1438,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Angelico_-_Annunciation_-_San_Marco_north_corridor.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "goz_1",
+    "arquivo": "images/misterios/goz_1/02.webp",
+    "obra": "Anunciação (Uffizi)",
+    "artista": "Leonardo da Vinci",
+    "ano": 1472,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Leonardo_da_Vinci_-_Annunciazione_-_Google_Art_Project.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "goz_1",
+    "arquivo": "images/misterios/goz_1/03.webp",
+    "obra": "A Anunciação",
+    "artista": "Henry Ossawa Tanner",
+    "ano": 1898,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Henry_Ossawa_Tanner,_American_(active_France)_-_The_Annunciation_-_Google_Art_Project.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "goz_2",
+    "arquivo": "images/misterios/goz_2/01.webp",
+    "obra": "Visitação (Louvre)",
+    "artista": "Domenico Ghirlandaio",
+    "ano": 1491,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Domenico_Ghirlandaio_005.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "goz_2",
+    "arquivo": "images/misterios/goz_2/02.webp",
+    "obra": "Visitação (Uffizi)",
+    "artista": "Mariotto Albertinelli",
+    "ano": 1503,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Albertinelli_Visitation.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "goz_2",
+    "arquivo": "images/misterios/goz_2/03.webp",
+    "obra": "A Visitação",
+    "artista": "Carl Bloch",
+    "ano": 1866,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:%27The_Meeting_of_Mary_and_Elisabeth%27_by_Carl_Heinrich_Bloch.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "goz_3",
+    "arquivo": "images/misterios/goz_3/01.webp",
+    "obra": "Adoração dos Pastores",
+    "artista": "Gerard van Honthorst",
+    "ano": 1622,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Adoration_of_the_shepherds,_by_Gerard_van_Honthorst.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "goz_3",
+    "arquivo": "images/misterios/goz_3/02.webp",
+    "obra": "Natividade (Capela Scrovegni)",
+    "artista": "Giotto",
+    "ano": 1305,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Giotto_di_Bondone_-_No._17_Scenes_from_the_Life_of_Christ_-_1._Nativity_-_Birth_of_Jesus_-_WGA09193.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "goz_3",
+    "arquivo": "images/misterios/goz_3/03.webp",
+    "obra": "Natividade Mística",
+    "artista": "Sandro Botticelli",
+    "ano": 1500,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Mystic_Nativity,_Sandro_Botticelli.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "goz_4",
+    "arquivo": "images/misterios/goz_4/01.webp",
+    "obra": "Apresentação no Templo (Scrovegni)",
+    "artista": "Giotto",
+    "ano": 1305,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Giotto_-_Scrovegni_-_-08-_-_Presentation_of_the_Virgin_in_the_Temple.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "goz_4",
+    "arquivo": "images/misterios/goz_4/02.webp",
+    "obra": "Apresentação no Templo",
+    "artista": "Andrea Mantegna",
+    "ano": 1465,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Andrea_Mantegna_(um_1431_-_1506)_-_The_Presentation_at_the_Temple_-_29_-_Gem%C3%A4ldegalerie.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "goz_4",
+    "arquivo": "images/misterios/goz_4/03.webp",
+    "obra": "Apresentação no Templo (San Marco)",
+    "artista": "Fra Angelico",
+    "ano": 1438,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Fra_Angelico_-_Presentation_of_Jesus_in_the_Temple_(Cell_10)_-_WGA00544.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "goz_5",
+    "arquivo": "images/misterios/goz_5/01.webp",
+    "obra": "Jesus aos 12 anos no Templo",
+    "artista": "Heinrich Hofmann",
+    "ano": 1882,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:ChristInTheTemple.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "goz_5",
+    "arquivo": "images/misterios/goz_5/02.webp",
+    "obra": "O Encontro do Salvador no Templo",
+    "artista": "William Holman Hunt",
+    "ano": 1860,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:William_Holman_Hunt_-_The_Finding_of_the_Saviour_in_the_Temple_-_Google_Art_Project.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "goz_5",
+    "arquivo": "images/misterios/goz_5/03.webp",
+    "obra": "Cristo entre os Doutores (Scrovegni)",
+    "artista": "Giotto",
+    "ano": 1305,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Albrecht_D%C3%BCrer_-_Jesus_among_the_Doctors_-_Google_Art_Project.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "lum_1",
+    "arquivo": "images/misterios/lum_1/01.webp",
+    "obra": "Batismo de Cristo",
+    "artista": "Piero della Francesca",
+    "ano": 1450,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Piero,_battesimo_di_cristo_04.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "lum_1",
+    "arquivo": "images/misterios/lum_1/02.webp",
+    "obra": "Batismo de Cristo (Uffizi)",
+    "artista": "Andrea del Verrocchio e Leonardo da Vinci",
+    "ano": 1475,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Andrea_del_Verrocchio,_Leonardo_da_Vinci_-_Baptism_of_Christ_-_Uffizi.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "lum_1",
+    "arquivo": "images/misterios/lum_1/03.webp",
+    "obra": "Batismo de Cristo (Scrovegni)",
+    "artista": "Giotto",
+    "ano": 1305,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Giotto_-_Scrovegni_-_-23-_-_Baptism_of_Christ.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "lum_2",
+    "arquivo": "images/misterios/lum_2/01.webp",
+    "obra": "Bodas de Caná (Louvre)",
+    "artista": "Paolo Veronese",
+    "ano": 1563,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Les_Noces_de_Cana_-_Paolo_Veronese_-_Mus%C3%A9e_du_Louvre_Peintures_INV_142_;_MR_384.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "lum_2",
+    "arquivo": "images/misterios/lum_2/02.webp",
+    "obra": "Bodas de Caná (Scrovegni)",
+    "artista": "Giotto",
+    "ano": 1305,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Giotto_di_Bondone_-_No._24_Scenes_from_the_Life_of_Christ_-_8._Marriage_at_Cana_-_WGA09202.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "lum_2",
+    "arquivo": "images/misterios/lum_2/03.webp",
+    "obra": "Bodas de Caná (Louvre)",
+    "artista": "Gerard David",
+    "ano": 1500,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Gerard_David_-_The_Marriage_at_Cana.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "lum_3",
+    "arquivo": "images/misterios/lum_3/01.webp",
+    "obra": "Sermão da Montanha",
+    "artista": "Carl Bloch",
+    "ano": 1877,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Bloch-SermonOnTheMount.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "lum_3",
+    "arquivo": "images/misterios/lum_3/02.webp",
+    "obra": "Sermão da Montanha (San Marco)",
+    "artista": "Fra Angelico",
+    "ano": 1438,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Fra_Angelico_-_Die_Bergpredigt.jpeg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "lum_3",
+    "arquivo": "images/misterios/lum_3/03.webp",
+    "obra": "Sermão das Bem-Aventuranças",
+    "artista": "James Tissot",
+    "ano": 1886,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Brooklyn_Museum_-_The_Sermon_of_the_Beatitudes_(La_sermon_des_b%C3%A9atitudes)_-_James_Tissot.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "lum_4",
+    "arquivo": "images/misterios/lum_4/01.webp",
+    "obra": "Transfiguração",
+    "artista": "Rafael",
+    "ano": 1520,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Transfiguration_Raphael.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "lum_4",
+    "arquivo": "images/misterios/lum_4/02.webp",
+    "obra": "Transfiguração (Capodimonte)",
+    "artista": "Giovanni Bellini",
+    "ano": 1480,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Giovanni_Bellini_-_Transfiguration_of_Christ_-_WGA1690.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "lum_4",
+    "arquivo": "images/misterios/lum_4/03.webp",
+    "obra": "Transfiguração (San Marco)",
+    "artista": "Fra Angelico",
+    "ano": 1440,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Fra_Angelico_042_adjusted.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "lum_5",
+    "arquivo": "images/misterios/lum_5/01.webp",
+    "obra": "Última Ceia (Prado)",
+    "artista": "Juan de Juanes",
+    "ano": 1562,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Joan_de_Joanes_-_The_Last_Supper_-_WGA12058.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "lum_5",
+    "arquivo": "images/misterios/lum_5/02.webp",
+    "obra": "Última Ceia",
+    "artista": "Leonardo da Vinci",
+    "ano": 1498,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Leonardo_da_Vinci_(1452-1519)_-_The_Last_Supper_(1495-1498).jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "lum_5",
+    "arquivo": "images/misterios/lum_5/03.webp",
+    "obra": "Última Ceia (Louvre)",
+    "artista": "Philippe de Champaigne",
+    "ano": 1652,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Philippe_de_Champaigne_-_La_C%C3%A8ne_(Louvre,_INV_1124).jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "dol_1",
+    "arquivo": "images/misterios/dol_1/01.webp",
+    "obra": "Cristo no Getsêmani",
+    "artista": "Carl Bloch",
+    "ano": 1873,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:%27Christ_in_Gethsemane%27_by_Carl_Heinrich_Bloch,_1880.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "dol_1",
+    "arquivo": "images/misterios/dol_1/02.webp",
+    "obra": "Agonia no Horto",
+    "artista": "Andrea Mantegna",
+    "ano": 1460,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Andrea_Mantegna_-_Agony_in_the_Garden_(detail)_-_WGA13947.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "dol_1",
+    "arquivo": "images/misterios/dol_1/03.webp",
+    "obra": "Agonia no Horto",
+    "artista": "El Greco",
+    "ano": 1590,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:El_Greco_-_The_Agony_in_the_Garden_-_WGA10484.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "dol_2",
+    "arquivo": "images/misterios/dol_2/01.webp",
+    "obra": "Flagelação de Cristo (Urbino)",
+    "artista": "Piero della Francesca",
+    "ano": 1460,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Piero_della_Francesca_-_The_Flagellation_(detail)_-_WGA17601.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "dol_2",
+    "arquivo": "images/misterios/dol_2/02.webp",
+    "obra": "Flagelação de Cristo (Capodimonte)",
+    "artista": "Caravaggio",
+    "ano": 1607,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Caravaggio_-_La_Flagellazione_di_Cristo.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "dol_2",
+    "arquivo": "images/misterios/dol_2/03.webp",
+    "obra": "Flagelação de Cristo",
+    "artista": "William Bouguereau",
+    "ano": 1880,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:William-Adolphe_Bouguereau_(1825-1905)_-_The_Flagellation_of_Our_Lord_Jesus_Christ_(1880).jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "dol_3",
+    "arquivo": "images/misterios/dol_3/01.webp",
+    "obra": "Coroação de Espinhos (Louvre)",
+    "artista": "Ticiano",
+    "ano": 1542,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Titian_-_Christ_crowned_with_Thorns_-_Louvre.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "dol_3",
+    "arquivo": "images/misterios/dol_3/02.webp",
+    "obra": "Coroação de Espinhos (Viena)",
+    "artista": "Caravaggio",
+    "ano": 1602,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Hieronymus_Bosch_-_Christ_Mocked_(The_Crowning_with_Thorns)_-_Google_Art_Project.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "dol_3",
+    "arquivo": "images/misterios/dol_3/03.webp",
+    "obra": "Cristo Coroado de Espinhos (National Gallery)",
+    "artista": "Hieronymus Bosch",
+    "ano": 1510,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:(Venice)_Christ_Crowned_with_Thorns_by_Giovanni_Battista_Langetti_-_Gallerie_Accademia.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "dol_4",
+    "arquivo": "images/misterios/dol_4/01.webp",
+    "obra": "Cristo carregando a Cruz",
+    "artista": "El Greco",
+    "ano": 1580,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "CC0",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Christ_Carrying_the_Cross_MET_DP347226.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "dol_4",
+    "arquivo": "images/misterios/dol_4/02.webp",
+    "obra": "Cristo carregando a Cruz (Prado)",
+    "artista": "Ticiano",
+    "ano": 1565,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Cristo_camino_del_Calvario,_de_Tiziano_(Museo_del_Prado).jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "dol_4",
+    "arquivo": "images/misterios/dol_4/03.webp",
+    "obra": "Il Spasimo (Prado)",
+    "artista": "Rafael",
+    "ano": 1517,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Raffaello_Sanzio_-_Christ_Falls_on_the_Way_to_Calvary_-_WGA18828.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "dol_5",
+    "arquivo": "images/misterios/dol_5/01.webp",
+    "obra": "Cristo Crucificado (Prado)",
+    "artista": "Diego Velázquez",
+    "ano": 1632,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Cristo_crucificado,_copia_del_original_de_Vel%C3%A1zquez_(Real_Academia_de_Bellas_Artes_de_San_Fernando).jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "dol_5",
+    "arquivo": "images/misterios/dol_5/02.webp",
+    "obra": "Crucificação (San Marco)",
+    "artista": "Fra Angelico",
+    "ano": 1442,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Beato_Angelico_-_Cristo_crocifisso_con_San_Domenico,_1175520.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "dol_5",
+    "arquivo": "images/misterios/dol_5/03.webp",
+    "obra": "Crucificação (Scrovegni)",
+    "artista": "Giotto",
+    "ano": 1305,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Giotto_-_Scrovegni_-_-35-_-_Crucifixion.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "glo_1",
+    "arquivo": "images/misterios/glo_1/01.webp",
+    "obra": "Ressurreição",
+    "artista": "Piero della Francesca",
+    "ano": 1465,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Nicolas_Lokhoff._Copy_of_the_picture,_The_Resurrection_of_Christ_by_Piero_della_Francesca.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "glo_1",
+    "arquivo": "images/misterios/glo_1/02.webp",
+    "obra": "A Ressurreição",
+    "artista": "Carl Bloch",
+    "ano": 1881,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:The_Resurrection_by_Carl_Heinrich_Bloch,_1881.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "glo_1",
+    "arquivo": "images/misterios/glo_1/03.webp",
+    "obra": "Noli me tangere (San Marco)",
+    "artista": "Fra Angelico",
+    "ano": 1440,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Angelico,_noli_me_tangere.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "glo_2",
+    "arquivo": "images/misterios/glo_2/01.webp",
+    "obra": "Ascensão (Scrovegni)",
+    "artista": "Giotto",
+    "ano": 1305,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Giotto_-_Scrovegni_-_-38-_-_Ascension.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "glo_2",
+    "arquivo": "images/misterios/glo_2/02.webp",
+    "obra": "A Ascensão",
+    "artista": "John Singleton Copley",
+    "ano": 1775,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Jesus_ascending_to_heaven.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "glo_2",
+    "arquivo": "images/misterios/glo_2/03.webp",
+    "obra": "Ascensão de Cristo",
+    "artista": "Garofalo",
+    "ano": 1520,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Benvenuto_Tisi_da_Garofalo_-_Ascension_of_Christ_-_WGA08474.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "glo_3",
+    "arquivo": "images/misterios/glo_3/01.webp",
+    "obra": "Pentecostes (Prado)",
+    "artista": "El Greco",
+    "ano": 1600,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:El_Greco_-_The_Pentecost_-_WGA10533.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "glo_3",
+    "arquivo": "images/misterios/glo_3/02.webp",
+    "obra": "Pentecostes (Scrovegni)",
+    "artista": "Giotto",
+    "ano": 1305,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Giotto_-_Scrovegni_-_-39-_-_Pentecost.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "glo_3",
+    "arquivo": "images/misterios/glo_3/03.webp",
+    "obra": "Pentecostes (Louvre)",
+    "artista": "Jean Restout",
+    "ano": 1732,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:(Barcelona)_Apostles_of_Pentecost,_from_Bellcaire_-_Museu_Nacional_d%27Art_de_Catalunya.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "glo_4",
+    "arquivo": "images/misterios/glo_4/01.webp",
+    "obra": "Assunção da Virgem (Frari)",
+    "artista": "Ticiano",
+    "ano": 1518,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Basilica_di_Santa_Maria_Gloriosa_dei_Frari_-_The_Assumption.JPG",
+    "placeholder": false
+  },
+  {
+    "misterioId": "glo_4",
+    "arquivo": "images/misterios/glo_4/02.webp",
+    "obra": "Assunção da Virgem",
+    "artista": "Peter Paul Rubens",
+    "ano": 1626,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Baroque_Rubens_Assumption-of-Virgin-3.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "glo_4",
+    "arquivo": "images/misterios/glo_4/03.webp",
+    "obra": "Assunção da Virgem",
+    "artista": "Annibale Carracci",
+    "ano": 1600,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:1590_Annibale_Carracci,_Assumption_of_the_Virgin_Madrid,_Prado.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "glo_5",
+    "arquivo": "images/misterios/glo_5/01.webp",
+    "obra": "Coroação da Virgem (Prado)",
+    "artista": "Diego Velázquez",
+    "ano": 1645,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Diego_Vel%C3%A1zquez_-_Coronation_of_the_Virgin_-_Prado.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "glo_5",
+    "arquivo": "images/misterios/glo_5/02.webp",
+    "obra": "Coroação da Virgem (Louvre)",
+    "artista": "Fra Angelico",
+    "ano": 1435,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Coronation_of_the_Virgin_-_Fra_Angelico_-_Louvre.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "glo_5",
+    "arquivo": "images/misterios/glo_5/03.webp",
+    "obra": "Coroação da Virgem",
+    "artista": "Enguerrand Quarton",
+    "ano": 1454,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Enguerrand_Quarton_-_The_Coronation_of_Mary_-_WGA04791.jpg",
+    "placeholder": false
+  },
+  {
+    "misterioId": "misericordia",
+    "arquivo": "images/misericordia.webp",
+    "obra": "Jesus Misericordioso",
+    "artista": "Eugeniusz Kazimirowski",
+    "ano": 1934,
+    "pontoFocal": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "licenca": "Public domain",
+    "fonteUrl": "https://commons.wikimedia.org/wiki/File:Merciful-jesus-300dpi.jpg",
+    "placeholder": false
+  }
+]

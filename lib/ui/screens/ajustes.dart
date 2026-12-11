@@ -1,0 +1,313 @@
+import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
+import '../../engine/terco.dart';
+import '../../hardware/feedback.dart';
+import '../../theme/theme.dart';
+import '../widgets/common.dart';
+
+class AjustesScreen extends StatefulWidget {
+  const AjustesScreen({super.key});
+  @override
+  State<AjustesScreen> createState() => _AjustesScreenState();
+}
+
+class _AjustesScreenState extends State<AjustesScreen> {
+  bool _bateriaIsenta = false;
+
+  @override
+  void initState() {
+    super.initState();
+    VolumeCanal.bateriaIsenta().then((v) {
+      if (mounted) setState(() => _bateriaIsenta = v);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cores = coresDe(context);
+    final s = Settings.instance;
+    return Scaffold(
+      appBar: AppBar(title: const Text('AJUSTES')),
+      body: AnimatedBuilder(
+        animation: s,
+        builder: (context, _) => ListView(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          children: [
+            _grupo(context, 'ORAÇÃO', [
+              ListTile(
+                title: const Text('Modo padrão'),
+                trailing: Text(nomeModo(s.modoPadrao)),
+                onTap: () => _escolherModoPadrao(context),
+              ),
+              ListTile(
+                title: const Text('Ritmo do modo guiado'),
+                trailing: Text('${s.ritmoSegundos} s por conta'),
+                onTap: () => _escolherRitmo(context),
+              ),
+              SwitchListTile(
+                title: const Text('Narração das orações'),
+                subtitle: const Text('Voz do Android, em português'),
+                value: s.narracao,
+                onChanged: (v) => s.update(() => s.narracao = v),
+              ),
+              ListTile(
+                title: const Text('Velocidade da narração'),
+                trailing: Text('${s.velocidadeNaracao.toStringAsFixed(1)}×'),
+                onTap: () => _escolherVelocidade(context),
+              ),
+              SwitchListTile(
+                title: const Text('Domingos seguem o tempo litúrgico'),
+                subtitle: const Text(
+                    'Gozosos no Advento e no Natal; Dolorosos na Quaresma'),
+                value: s.domingosPeloTempo,
+                onChanged: (v) =>
+                    s.update(() => s.domingosPeloTempo = v),
+              ),
+              ListTile(
+                title: const Text('Rezar com a tela apagada'),
+                subtitle: Text(_bateriaIsenta
+                    ? 'Permitido ✓'
+                    : 'Toque para pedir a isenção de bateria'),
+                trailing: Icon(
+                    _bateriaIsenta ? Icons.check_circle : Icons.warning,
+                    color: _bateriaIsenta
+                        ? Colors.green
+                        : cores.douradoTextoPequeno),
+                onTap: () async {
+                  await VolumeCanal.pedirIsencaoBateria();
+                  final v = await VolumeCanal.bateriaIsenta();
+                  if (mounted) setState(() => _bateriaIsenta = v);
+                },
+              ),
+              ListTile(
+                title: const Text('Notificações'),
+                subtitle:
+                    const Text('Permite a notificação do terço em andamento'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => openAppSettings(),
+              ),
+            ]),
+            _grupo(context, 'IMAGENS DOS MISTÉRIOS', [
+              const ListTile(
+                title: Text('Imagens por dezena'),
+                trailing: Text('Até 3'),
+              ),
+              SwitchListTile(
+                title: const Text('Imagens próprias substituem as do app'),
+                value: s.imagensPropriasSubstituem,
+                onChanged: (v) =>
+                    s.update(() => s.imagensPropriasSubstituem = v),
+              ),
+              const ListTile(
+                title: Text('Adicionar imagens da galeria'),
+                subtitle: Text(
+                    'Em breve: escolha fotos do celular para um mistério.'),
+                trailing: Icon(Icons.photo_library),
+              ),
+            ]),
+            _grupo(context, 'SENTIR AS CONTAS', [
+              SwitchListTile(
+                title: const Text('Vibração'),
+                value: s.vibracao,
+                onChanged: (v) => s.update(() => s.vibracao = v),
+              ),
+              SwitchListTile(
+                title: const Text('Sons das contas e sino'),
+                value: s.sons,
+                onChanged: (v) => s.update(() => s.sons = v),
+              ),
+            ]),
+            _grupo(context, 'TERÇO LIVRE', [
+              ListTile(
+                title: const Text('Contas do Terço Livre'),
+                trailing: Text('${s.tercoLivreN}'),
+                onTap: () => _escolherLivre(context),
+              ),
+            ]),
+            _grupo(context, 'APARÊNCIA', [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  children: List.generate(3, (i) {
+                    final sel = s.tema == i;
+                    final tc = temas[i];
+                    return Expanded(
+                      child: GestureDetector(
+                        onTap: () => s.update(() => s.tema = i),
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 4),
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: tc.fundo,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                                color: sel
+                                    ? cores.primaria
+                                    : cores.borda,
+                                width: sel ? 2 : 1),
+                          ),
+                          child: Column(
+                            children: [
+                              Text('Aa',
+                                  style: TextStyle(
+                                      fontFamily: 'Cormorant Garamond',
+                                      fontSize: 20,
+                                      color: tc.texto)),
+                              const SizedBox(height: 4),
+                              Text(nomesTemas[i],
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                      fontSize: 11,
+                                      color: tc.textoSecundario)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+              Row(
+                children: [
+                  const Text('Tamanho do texto'),
+                  const Spacer(),
+                  _tamanhoBotao(context, 'A−', 0),
+                  const SizedBox(width: 8),
+                  _tamanhoBotao(context, 'A', 1),
+                  const SizedBox(width: 8),
+                  _tamanhoBotao(context, 'A+', 2),
+                ],
+              ),
+            ]),
+            const SizedBox(height: 16),
+            Text(
+              'Santo Terço v1.0 (MVP) · 100% offline, sem conta e sem internet.\n'
+              'Imagens: pinturas em domínio público (Wikimedia Commons).\n'
+              'Em aparelhos Xiaomi e alguns Samsung, a economia de bateria pode interromper o terço com a tela apagada — peça a isenção acima.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _tamanhoBotao(BuildContext context, String rotulo, int valor) {
+    final s = Settings.instance;
+    final sel = s.tamanhoTexto == valor;
+    return OutlinedButton(
+      onPressed: () => s.update(() => s.tamanhoTexto = valor),
+      style: OutlinedButton.styleFrom(
+        backgroundColor: sel ? coresDe(context).primaria : null,
+        foregroundColor:
+            sel ? Colors.white : coresDe(context).texto,
+        minimumSize: const Size(48, 44),
+        padding: EdgeInsets.zero,
+      ),
+      child: Text(rotulo),
+    );
+  }
+
+  Widget _grupo(BuildContext context, String titulo, List<Widget> filhos) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 20),
+        Text(titulo, style: Theme.of(context).textTheme.labelMedium),
+        const SizedBox(height: 8),
+        Card(
+          child: Column(children: filhos),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _escolherModoPadrao(BuildContext context) async {
+    final s = Settings.instance;
+    final v = await showDialog<ModoOracao>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Modo padrão'),
+        children: [
+          for (final m in ModoOracao.values)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, m),
+              child: Text(nomeModo(m)),
+            ),
+        ],
+      ),
+    );
+    if (v != null) s.update(() => s.modoPadrao = v);
+  }
+
+  Future<void> _escolherRitmo(BuildContext context) async {
+    final s = Settings.instance;
+    var valor = s.ritmoSegundos.toDouble();
+    final v = await showDialog<double>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Ritmo do modo guiado'),
+        content: StatefulBuilder(
+          builder: (ctx, setState) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Slider(
+                  value: valor,
+                  min: 8,
+                  max: 40,
+                  divisions: 32,
+                  label: '${valor.round()} s',
+                  onChanged: (x) => setState(() => valor = x)),
+              Text('${valor.round()} segundos por Ave-Maria'),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancelar')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, valor),
+              child: const Text('Salvar')),
+        ],
+      ),
+    );
+    if (v != null) s.update(() => s.ritmoSegundos = v.round());
+  }
+
+  Future<void> _escolherVelocidade(BuildContext context) async {
+    final s = Settings.instance;
+    final v = await showDialog<double>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Velocidade da narração'),
+        children: [
+          for (final x in [0.8, 1.0, 1.2])
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, x),
+              child: Text('${x.toStringAsFixed(1)}×'),
+            ),
+        ],
+      ),
+    );
+    if (v != null) s.update(() => s.velocidadeNaracao = v);
+  }
+
+  Future<void> _escolherLivre(BuildContext context) async {
+    final s = Settings.instance;
+    final v = await showDialog<int>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Contas do Terço Livre'),
+        children: [
+          for (final n in [10, 20, 33, 50, 100])
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, n),
+              child: Text('$n contas'),
+            ),
+        ],
+      ),
+    );
+    if (v != null) s.update(() => s.tercoLivreN = v);
+  }
+}

@@ -1,0 +1,15 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # Flutter 3.50 marcou o import package:flutter/material.dart como
+    # deprecated (sugere package:material_ui/material_ui.dart), mas os
+    # widgets Material seguem disponíveis e o código usa o import padrão.
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
+    - android/**
+
+linter:
+  rules:
+    - avoid_print

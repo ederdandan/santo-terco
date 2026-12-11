@@ -1,0 +1,333 @@
+import 'package:flutter/material.dart';
+import '../../data/models.dart';
+import '../../theme/theme.dart';
+
+AppCores coresDe(BuildContext context) {
+  // O tema é escolhido pelo índice em Settings; o ThemeData já carrega as
+  // cores, mas os widgets precisam dos tokens. Eles são passados via
+  // herança através de CoresScope abaixo.
+  final scope = _CoresScope.of(context);
+  return scope?.cores ?? pergaminho;
+}
+
+class _CoresScope extends InheritedWidget {
+  final AppCores cores;
+  const _CoresScope({required this.cores, required super.child});
+  static _CoresScope? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_CoresScope>();
+  @override
+  bool updateShouldNotify(_CoresScope old) => cores != old.cores;
+}
+
+class CoresScope extends StatelessWidget {
+  final AppCores cores;
+  final Widget child;
+  const CoresScope({super.key, required this.cores, required this.child});
+  @override
+  Widget build(BuildContext context) =>
+      _CoresScope(cores: cores, child: child);
+}
+
+/// Medalhão desenhado (sol com cruz), usado no Início e na Conclusão.
+class Medalhao extends StatelessWidget {
+  final double tamanho;
+  final AppCores cores;
+  const Medalhao({super.key, this.tamanho = 84, required this.cores});
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: tamanho,
+      height: tamanho,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: cores.superficie,
+        border: Border.all(color: cores.dourado, width: 2),
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Icon(Icons.wb_sunny_outlined,
+              size: tamanho * 0.62, color: cores.dourado),
+          Text('✝',
+              style: TextStyle(
+                  fontSize: tamanho * 0.34,
+                  color: cores.primaria,
+                  fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+}
+
+/// 5 barras das dezenas no topo.
+class BarrasDezenas extends StatelessWidget {
+  final int dezenaAtual; // 0..5 (0 = fora das dezenas)
+  final AppCores cores;
+  const BarrasDezenas(
+      {super.key, required this.dezenaAtual, required this.cores});
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List.generate(5, (i) {
+        final atual = i + 1 == dezenaAtual;
+        final feita = i + 1 < dezenaAtual;
+        return Container(
+          width: 44,
+          height: 8,
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(4),
+            color: atual
+                ? cores.primaria
+                : feita
+                    ? cores.dourado
+                    : cores.borda,
+          ),
+        );
+      }),
+    );
+  }
+}
+
+/// 10 segmentos das contas da dezena.
+class SegmentosContas extends StatelessWidget {
+  final int contaAtual; // 0..10
+  final AppCores cores;
+  const SegmentosContas(
+      {super.key, required this.contaAtual, required this.cores});
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: List.generate(10, (i) {
+        final n = i + 1;
+        final atual = n == contaAtual;
+        final feita = n < contaAtual;
+        return Expanded(
+          child: Container(
+            height: 8,
+            margin: const EdgeInsets.symmetric(horizontal: 2),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(4),
+              color: atual
+                  ? cores.primaria
+                  : feita
+                      ? cores.dourado
+                      : cores.borda,
+            ),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+/// Imagem do mistério com legenda e pontos de página.
+class ImagemMisterio extends StatelessWidget {
+  final ImagemInfo? imagem;
+  final String? tituloObra;
+  final int indiceImagem; // 0..2
+  final int totalImagens;
+  final AppCores cores;
+  final double altura;
+  final VoidCallback? onTap;
+  const ImagemMisterio({
+    super.key,
+    required this.imagem,
+    this.tituloObra,
+    required this.indiceImagem,
+    required this.totalImagens,
+    required this.cores,
+    this.altura = 260,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final conteudo = ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        height: altura,
+        width: double.infinity,
+        color: const Color(0xFFF1E7CF),
+        child: imagem == null
+            ? _placeholderGrande()
+            : Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    'assets/${imagem!.arquivo}',
+                    fit: BoxFit.cover,
+                    alignment: Alignment(
+                        imagem!.focalX * 2 - 1, imagem!.focalY * 2 - 1),
+                    errorBuilder: (_, __, ___) => _placeholderGrande(),
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
+                      color: Colors.black.withValues(alpha: 0.72),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Imagem ${indiceImagem + 1} de $totalImagens'
+                              '${totalImagens == 3 ? ' · 1–4, 5–7, 8–10' : ''}',
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontFamily: 'Inter'),
+                            ),
+                          ),
+                          Row(
+                            children: List.generate(totalImagens, (i) {
+                              return Container(
+                                width: i == indiceImagem ? 16 : 8,
+                                height: 8,
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 2),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(4),
+                                  color: i == indiceImagem
+                                      ? Colors.white
+                                      : Colors.white54,
+                                ),
+                              );
+                            }),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+    if (onTap == null) return conteudo;
+    return GestureDetector(onTap: onTap, child: conteudo);
+  }
+
+  Widget _placeholderGrande() {
+    return Container(
+      color: const Color(0xFFF1E7CF),
+      alignment: Alignment.center,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.church_outlined, size: 56, color: cores.dourado),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Text(
+              tituloObra ?? 'Mistério',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontFamily: 'Cormorant Garamond',
+                  fontSize: 20,
+                  color: cores.texto),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Badge do modo no topo das telas do terço.
+class BadgeModo extends StatelessWidget {
+  final String texto;
+  final AppCores cores;
+  final VoidCallback? onTap;
+  const BadgeModo(
+      {super.key, required this.texto, required this.cores, this.onTap});
+  @override
+  Widget build(BuildContext context) {
+    final pill = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: cores.superficie,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: cores.borda),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.volume_up, size: 16, color: cores.douradoTextoPequeno),
+          const SizedBox(width: 6),
+          Text(texto,
+              style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: cores.texto)),
+        ],
+      ),
+    );
+    if (onTap == null) return pill;
+    return GestureDetector(onTap: onTap, child: pill);
+  }
+}
+
+/// Rodapé de controles do terço: voltar, avançar, lua (modo bolso).
+class RodapeTerco extends StatelessWidget {
+  final AppCores cores;
+  final VoidCallback onVoltar;
+  final VoidCallback onAvancar;
+  final VoidCallback onBolso;
+  final bool ultimoPasso;
+  const RodapeTerco({
+    super.key,
+    required this.cores,
+    required this.onVoltar,
+    required this.onAvancar,
+    required this.onBolso,
+    this.ultimoPasso = false,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 56,
+          height: 56,
+          child: OutlinedButton(
+            onPressed: onVoltar,
+            style: OutlinedButton.styleFrom(
+              padding: EdgeInsets.zero,
+              side: BorderSide(color: cores.borda),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
+            ),
+            child: Icon(Icons.chevron_left, color: cores.texto),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: ElevatedButton(
+            onPressed: onAvancar,
+            child: Text(ultimoPasso ? 'Concluir' : 'Avançar'),
+          ),
+        ),
+        const SizedBox(width: 12),
+        SizedBox(
+          width: 56,
+          height: 56,
+          child: ElevatedButton(
+            onPressed: onBolso,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: cores.texto,
+              foregroundColor: cores.fundo,
+              padding: EdgeInsets.zero,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
+            ),
+            child: const Icon(Icons.dark_mode),
+          ),
+        ),
+      ],
+    );
+  }
+}
