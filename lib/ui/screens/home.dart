@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:permission_handler/permission_handler.dart';
 import '../../data/repository.dart';
 import '../../engine/liturgia.dart';
 import '../../engine/terco.dart';
-import '../../hardware/feedback.dart';
-import '../../main.dart' show aplicarWakeLock;
 import '../../theme/theme.dart';
+import '../iniciar.dart';
 import '../widgets/common.dart';
+import 'devocoes.dart';
+import 'rosario.dart';
 
+/// Tela inicial (esboço v2): Continuar no topo quando há oração em
+/// andamento, Terço de hoje, Rosário completo, Minhas devoções ★,
+/// trocar os mistérios e histórico.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
   @override
@@ -16,6 +19,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   Map<String, dynamic>? _progresso;
+  int _tercosRosario = 3;
 
   @override
   void initState() {
@@ -28,16 +32,23 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) setState(() => _progresso = p);
   }
 
+  Future<void> _depoisDeRezar() async {
+    await _carregarProgresso();
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final cores = coresDe(context);
     final settings = Settings.instance;
     final hoje = DateTime.now();
-    final grupo = grupoDoDia(hoje,
-        domingosPeloTempo: settings.domingosPeloTempo);
+    final grupo = grupoDoDia(hoje, domingosPeloTempo: settings.domingosPeloTempo);
     final tempo = tempoLiturgico(hoje);
-    final repo = Repository.instance;
-    final misterios = repo.misteriosDoGrupo(grupo);
+    final misterios = Repository.instance.misteriosDoGrupo(grupo);
+    final favoritas = [
+      for (final id in settings.favoritas)
+        if (devocaoPorId(id) != null) devocaoPorId(id)!,
+    ];
 
     return Scaffold(
       body: SafeArea(
@@ -58,7 +69,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: Theme.of(context).textTheme.headlineMedium),
                 ),
                 IconButton(
+                  icon: const Icon(Icons.photo_library_outlined),
+                  tooltip: 'Galeria de imagens',
+                  onPressed: () => Navigator.pushNamed(context, '/galeria'),
+                ),
+                IconButton(
                   icon: const Icon(Icons.settings_outlined),
+                  tooltip: 'Ajustes',
                   onPressed: () async {
                     await Navigator.pushNamed(context, '/ajustes');
                     setState(() {});
@@ -71,16 +88,41 @@ class _HomeScreenState extends State<HomeScreen> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                _Badge(
-                    texto: nomeDiaSemana(hoje),
-                    preenchido: true,
-                    cores: cores),
+                _Badge(texto: nomeDiaSemana(hoje), preenchido: true, cores: cores),
                 _Badge(
                     texto: 'Tempo ${nomeTempo(tempo)}',
                     preenchido: false,
                     cores: cores),
               ],
             ),
+            if (_progresso != null) ...[
+              const SizedBox(height: 16),
+              Card(
+                color: const Color(0xFFF1E7CF),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('CONTINUAR DE ONDE PAROU',
+                          style: Theme.of(context).textTheme.labelMedium),
+                      const SizedBox(height: 6),
+                      Text(_descricaoProgresso(),
+                          style: Theme.of(context).textTheme.bodyMedium),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: _continuar,
+                          icon: const Icon(Icons.play_arrow),
+                          label: const Text('Continuar'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             Card(
               child: Padding(
@@ -98,18 +140,15 @@ class _HomeScreenState extends State<HomeScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text('TERÇO DE HOJE',
-                                  style:
-                                      Theme.of(context).textTheme.labelMedium),
+                                  style: Theme.of(context).textTheme.labelMedium),
                               const SizedBox(height: 4),
                               Text('Mistérios ${nomeGrupo(grupo)}',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .headlineMedium),
+                                  style:
+                                      Theme.of(context).textTheme.headlineMedium),
                               const SizedBox(height: 4),
                               Text(
                                   '${misterios.length} mistérios · cerca de 20 min',
-                                  style:
-                                      Theme.of(context).textTheme.bodySmall),
+                                  style: Theme.of(context).textTheme.bodySmall),
                             ],
                           ),
                         ),
@@ -119,8 +158,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     SizedBox(
                       width: double.infinity,
                       child: ElevatedButton.icon(
-                        onPressed: () =>
-                            _escolherModo(context, TipoTerco.mariano, grupo),
+                        onPressed: () async {
+                          await comecarOracao(context,
+                              tipo: TipoTerco.mariano,
+                              grupo: grupo,
+                              devocaoId: 'mariano');
+                          await _depoisDeRezar();
+                        },
                         icon: const Icon(Icons.play_arrow),
                         label: const Text('Começar a rezar'),
                       ),
@@ -129,63 +173,57 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ),
-            if (_progresso != null) ...[
-              const SizedBox(height: 12),
-              Card(
-                color: const Color(0xFFF1E7CF),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => _continuar(context),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        Row(
-                          children: List.generate(5, (i) {
-                            final feito =
-                                (_progresso!['indice'] as int) >
-                                    (i * ((_progresso!['total'] as int) ~/ 5));
-                            return Container(
-                              width: 12,
-                              height: 12,
-                              margin:
-                                  const EdgeInsets.symmetric(horizontal: 2),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: feito
-                                    ? cores.dourado
-                                    : Colors.transparent,
-                                border: Border.all(color: cores.dourado),
-                              ),
-                            );
-                          }),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Continuar de onde parou',
-                                  style: TextStyle(
-                                      fontFamily: 'Inter',
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                      color: cores.texto)),
-                              Text(_descricaoProgresso(),
-                                  style:
-                                      Theme.of(context).textTheme.bodySmall),
-                            ],
-                          ),
-                        ),
-                        Icon(Icons.chevron_right, color: cores.texto),
-                      ],
+            const SizedBox(height: 24),
+            Text('ROSÁRIO COMPLETO',
+                style: Theme.of(context).textTheme.labelMedium),
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Rezar o Rosário inteiro',
+                        style: Theme.of(context).textTheme.titleMedium),
+                    const SizedBox(height: 4),
+                    Text(
+                        'Todos os mistérios em sequência, com pausa e continuação de onde parou.',
+                        style: Theme.of(context).textTheme.bodySmall),
+                    const SizedBox(height: 12),
+                    Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: cores.primaria),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          _opcaoRosario(cores, 3, '15 mistérios · ± 60 min'),
+                          _opcaoRosario(cores, 4, '20 mistérios · ± 80 min'),
+                        ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: () async {
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => RosarioScreen(
+                                    tercosIniciais: _tercosRosario)),
+                          );
+                          await _depoisDeRezar();
+                        },
+                        child: const Text('Ver como funciona'),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
+            ),
             const SizedBox(height: 24),
-            Text('OUTRAS DEVOÇÕES',
+            Text('MINHAS DEVOÇÕES ★',
                 style: Theme.of(context).textTheme.labelMedium),
             const SizedBox(height: 12),
             GridView.count(
@@ -194,54 +232,118 @@ class _HomeScreenState extends State<HomeScreen> {
               physics: const NeverScrollableScrollPhysics(),
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
-              childAspectRatio: 2.6,
+              childAspectRatio: 1.9,
               children: [
-                for (final g in ['gozosos', 'dolorosos', 'gloriosos', 'luminosos'])
-                  _DevocaoBotao(
-                    titulo: nomeGrupo(g),
+                for (final d in favoritas)
+                  _DevocaoTile(
+                    devocao: d,
                     cores: cores,
-                    onTap: () =>
-                        _escolherModo(context, TipoTerco.mariano, g),
+                    onTap: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => DevocaoDetalheScreen(devocao: d)),
+                      );
+                      await _depoisDeRezar();
+                    },
+                    onPlay: () async {
+                      await comecarOracao(context,
+                          tipo: d.tipo,
+                          grupo: grupo,
+                          devocaoId: d.id,
+                          direto: true);
+                      await _depoisDeRezar();
+                    },
                   ),
-                _DevocaoBotao(
-                  titulo: 'Divina Misericórdia',
+                _VerTodasTile(
                   cores: cores,
-                  onTap: () =>
-                      _escolherModo(context, TipoTerco.misericordia, grupo),
-                ),
-                _DevocaoBotao(
-                  titulo: 'Terço Livre',
-                  cores: cores,
-                  onTap: () => _escolherModo(context, TipoTerco.livre, grupo),
+                  onTap: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const DevocoesScreen()),
+                    );
+                    await _depoisDeRezar();
+                  },
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('${settings.sequenciaDias} dias seguidos',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headlineMedium),
-                          Text(
-                              '${settings.historico.length} terços rezados',
-                              style: Theme.of(context).textTheme.bodySmall),
-                        ],
+              child: ListTile(
+                title: const Text('Trocar os mistérios'),
+                subtitle: const Text(
+                    'Gozosos · Luminosos · Dolorosos · Gloriosos'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _trocarMisterios(grupo),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => Navigator.pushNamed(context, '/historico'),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('${settings.sequenciaDias} dias seguidos',
+                                style:
+                                    Theme.of(context).textTheme.headlineMedium),
+                            Text('${settings.totalTercos} terços rezados',
+                                style: Theme.of(context).textTheme.bodySmall),
+                          ],
+                        ),
                       ),
-                    ),
-                    _Semana(cores: cores),
-                  ],
+                      _Semana(cores: cores),
+                    ],
+                  ),
                 ),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _opcaoRosario(AppCores cores, int tercos, String legenda) {
+    final selecionado = _tercosRosario == tercos;
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() => _tercosRosario = tercos),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+          decoration: BoxDecoration(
+            color: selecionado ? cores.primaria : cores.superficie,
+            borderRadius: BorderRadius.horizontal(
+              left: Radius.circular(tercos == 3 ? 11 : 0),
+              right: Radius.circular(tercos == 4 ? 11 : 0),
+            ),
+          ),
+          child: Column(
+            children: [
+              Text('$tercos terços',
+                  style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: selecionado
+                          ? const Color(0xFFF9F5EB)
+                          : cores.primaria)),
+              Text(legenda,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      fontSize: 12,
+                      color: selecionado
+                          ? const Color(0xFFF9F5EB)
+                          : cores.textoSecundario)),
+            ],
+          ),
         ),
       ),
     );
@@ -254,107 +356,150 @@ class _HomeScreenState extends State<HomeScreen> {
     final inicio = DateTime.parse(p['inicio'] as String);
     final hora =
         '${inicio.hour.toString().padLeft(2, '0')}:${inicio.minute.toString().padLeft(2, '0')}';
-    final nome = tipo == TipoTerco.mariano
-        ? nomeGrupo(grupo)
-        : nomeDevocao(tipo, grupo);
-    final indice = p['indice'] as int;
-    final total = p['total'] as int;
-    final passo = indice + 1;
     final hoje = DateTime.now();
     final quando = inicio.year == hoje.year &&
             inicio.month == hoje.month &&
             inicio.day == hoje.day
         ? 'hoje'
         : 'ontem';
-    return '$nome · passo $passo de $total · $quando, $hora';
+    final onde = descricaoOndeParou(tipo, grupo, p['indice'] as int,
+        livreTotal: p['livreTotal'] as int? ?? 50);
+    return '$onde · $quando, $hora';
   }
 
-  /// Pré-requisitos para o volume funcionar com a tela apagada:
-  /// permissão de notificações (a notificação "Terço em andamento" é o
-  /// que mantém o serviço vivo) e, no modo volume, isenção da
-  /// otimização de bateria (sem ela, POCO/Xiaomi mata o serviço com a
-  /// tela apagada e as teclas param de chegar).
-  Future<void> _prepararTelaApagada(
-      BuildContext context, ModoOracao modo) async {
-    try {
-      final status = await Permission.notification.status;
-      if (status.isDenied) {
-        await Permission.notification.request();
-      }
-    } catch (_) {}
-    if (modo != ModoOracao.volume) return;
-    try {
-      if (await VolumeCanal.bateriaIsenta()) return;
-    } catch (_) {
-      return;
-    }
-    if (!context.mounted) return;
-    final permitir = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Rezar com a tela apagada'),
-        content: const Text(
-            'Para os botões de volume avançarem as contas com a tela '
-            'apagada e o celular no bolso, o Android precisa deixar o '
-            'Santo Terço rodando em segundo plano. Sem essa permissão, '
-            'o celular (principalmente Xiaomi/POCO) encerra o app e o '
-            'volume para de funcionar.\n\n'
-            'Na próxima tela, toque em "Permitir".'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Agora não')),
-          TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Permitir')),
-        ],
-      ),
-    );
-    if (permitir == true) {
-      await VolumeCanal.pedirIsencaoBateria();
-    }
-  }
-
-  Future<void> _continuar(BuildContext context) async {
+  Future<void> _continuar() async {
     final p = _progresso!;
     final tipo = TipoTerco.values[p['tipo'] as int];
     final modo = ModoOracao.values[p['modo'] as int];
-    await _prepararTelaApagada(context, modo);
-    if (!context.mounted) return;
-    await TercoController.instance.iniciar(
+    await comecarOracao(
+      context,
       tipo: tipo,
       grupo: p['grupo'] as String,
-      modo: modo,
+      modoFixo: modo,
       continuarDe: p['indice'] as int,
       livreTotal: p['livreTotal'] as int?,
     );
-    await VolumeCanal.setAtivo(true);
-    await aplicarWakeLock();
-    if (!context.mounted) return;
-    await Navigator.pushNamed(context, '/terco');
-    _carregarProgresso();
-    setState(() {});
+    await _depoisDeRezar();
   }
 
-  Future<void> _escolherModo(
-      BuildContext context, TipoTerco tipo, String grupo) async {
-    final modo = await showModalBottomSheet<ModoOracao>(
+  Future<void> _trocarMisterios(String grupoHoje) async {
+    final cores = coresDe(context);
+    final escolhido = await showModalBottomSheet<String>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _FolhaModo(tipo: tipo, grupo: grupo),
+      builder: (ctx) => Container(
+        color: cores.superficie,
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Mistérios marianos',
+                style: Theme.of(ctx).textTheme.headlineMedium),
+            const SizedBox(height: 8),
+            for (final g in ['gozosos', 'luminosos', 'dolorosos', 'gloriosos'])
+              ListTile(
+                title: Text('Mistérios ${nomeGrupoPt(g)}'),
+                subtitle: Text(g == grupoHoje
+                    ? 'Terço de hoje'
+                    : '5 mistérios · cerca de 20 min'),
+                trailing: const Icon(Icons.play_circle_fill),
+                onTap: () => Navigator.pop(ctx, g),
+              ),
+          ],
+        ),
+      ),
     );
-    if (modo == null || !context.mounted) return;
-    await _prepararTelaApagada(context, modo);
-    if (!context.mounted) return;
-    await TercoController.instance
-        .iniciar(tipo: tipo, grupo: grupo, modo: modo);
-    await VolumeCanal.setAtivo(true);
-    await aplicarWakeLock();
-    if (!context.mounted) return;
-    await Navigator.pushNamed(context, '/terco');
-    _carregarProgresso();
-    setState(() {});
+    if (escolhido == null || !mounted) return;
+    await comecarOracao(context,
+        tipo: TipoTerco.mariano, grupo: escolhido, devocaoId: 'mariano');
+    await _depoisDeRezar();
+  }
+}
+
+class _DevocaoTile extends StatelessWidget {
+  final DevocaoInfo devocao;
+  final AppCores cores;
+  final VoidCallback onTap;
+  final VoidCallback onPlay;
+  const _DevocaoTile(
+      {required this.devocao,
+      required this.cores,
+      required this.onTap,
+      required this.onPlay});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(devocao.icone,
+                      style: TextStyle(fontSize: 20, color: cores.dourado)),
+                  const Spacer(),
+                  InkWell(
+                    onTap: onPlay,
+                    child: Icon(Icons.play_circle_fill,
+                        color: cores.primaria, size: 28),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(devocao.nome,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600)),
+              Text(devocao.subtitulo,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _VerTodasTile extends StatelessWidget {
+  final AppCores cores;
+  final VoidCallback onTap;
+  const _VerTodasTile({required this.cores, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('☰', style: TextStyle(fontSize: 20, color: cores.dourado)),
+              const SizedBox(height: 6),
+              const Text('Ver todas',
+                  style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600)),
+              Text('Catálogo completo',
+                  style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
@@ -388,30 +533,6 @@ class _Badge extends StatelessWidget {
   }
 }
 
-class _DevocaoBotao extends StatelessWidget {
-  final String titulo;
-  final AppCores cores;
-  final VoidCallback onTap;
-  const _DevocaoBotao(
-      {required this.titulo, required this.cores, required this.onTap});
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: onTap,
-      style: OutlinedButton.styleFrom(
-        side: BorderSide(color: cores.borda),
-        backgroundColor: cores.superficie,
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: const TextStyle(
-            fontFamily: 'Inter', fontSize: 15, fontWeight: FontWeight.w500),
-        foregroundColor: cores.texto,
-      ),
-      child: Text(titulo, textAlign: TextAlign.center),
-    );
-  }
-}
-
 class _Semana extends StatelessWidget {
   final AppCores cores;
   const _Semana({required this.cores});
@@ -424,12 +545,10 @@ class _Semana extends StatelessWidget {
       children: [
         Row(
           children: List.generate(7, (i) {
-            // Semana começando no domingo: i=0 domingo.
             final d = hoje.subtract(Duration(days: (hoje.weekday % 7) - i));
             final rezou = settings.rezouNoDia(d);
-            final ehHoje = d.year == hoje.year &&
-                d.month == hoje.month &&
-                d.day == hoje.day;
+            final ehHoje =
+                d.year == hoje.year && d.month == hoje.month && d.day == hoje.day;
             return Column(
               children: [
                 Container(
@@ -441,7 +560,6 @@ class _Semana extends StatelessWidget {
                     color: rezou ? cores.dourado : Colors.transparent,
                     border: Border.all(
                         color: ehHoje ? cores.primaria : cores.dourado,
-                        style: rezou ? BorderStyle.solid : BorderStyle.solid,
                         width: ehHoje ? 2 : 1),
                   ),
                 ),
@@ -457,176 +575,6 @@ class _Semana extends StatelessWidget {
           }),
         ),
       ],
-    );
-  }
-}
-
-class _FolhaModo extends StatefulWidget {
-  final TipoTerco tipo;
-  final String grupo;
-  const _FolhaModo({required this.tipo, required this.grupo});
-  @override
-  State<_FolhaModo> createState() => _FolhaModoState();
-}
-
-class _FolhaModoState extends State<_FolhaModo> {
-  late ModoOracao _modo;
-  @override
-  void initState() {
-    super.initState();
-    _modo = Settings.instance.modoPadrao;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final cores = coresDe(context);
-    final settings = Settings.instance;
-    return Container(
-      decoration: BoxDecoration(
-        color: cores.superficie,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                    color: cores.borda,
-                    borderRadius: BorderRadius.circular(2))),
-          ),
-          const SizedBox(height: 16),
-          Text('Escolha do modo',
-              style: Theme.of(context).textTheme.headlineMedium),
-          Text(nomeDevocao(widget.tipo, widget.grupo),
-              style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 8),
-          Text('Como você quer rezar? Dá para trocar a qualquer momento durante o terço.',
-              style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: 16),
-          _opcao(
-            cores,
-            modo: ModoOracao.volume,
-            titulo: 'Botões de volume',
-            selo: 'RECOMENDADO',
-            descricao:
-                'Volume + avança, volume − volta. Funciona com a tela apagada e o celular no bolso.',
-            icone: Icons.volume_up,
-          ),
-          _opcao(
-            cores,
-            modo: ModoOracao.toque,
-            titulo: 'Toque na tela',
-            descricao:
-                'Toque em qualquer lugar para avançar, deslize para a direita para voltar. Também aceita o botão do fone.',
-            icone: Icons.touch_app,
-          ),
-          _opcao(
-            cores,
-            modo: ModoOracao.guiado,
-            titulo: 'Guiado pelo som',
-            descricao:
-                'O app avança sozinho no seu ritmo, com um toque suave a cada conta, sino nas dezenas e narração opcional.',
-            icone: Icons.music_note,
-          ),
-          const SizedBox(height: 8),
-          SwitchListTile(
-            title: const Text('Vibração nas contas'),
-            value: settings.vibracao,
-            onChanged: (v) => settings.update(() => settings.vibracao = v),
-            contentPadding: EdgeInsets.zero,
-          ),
-          SwitchListTile(
-            title: const Text('Sons das contas'),
-            value: settings.sons,
-            onChanged: (v) => settings.update(() => settings.sons = v),
-            contentPadding: EdgeInsets.zero,
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () => Navigator.pop(context, _modo),
-              child: const Text('Começar'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _opcao(AppCores cores,
-      {required ModoOracao modo,
-      required String titulo,
-      String? selo,
-      required String descricao,
-      required IconData icone}) {
-    final selecionado = _modo == modo;
-    return Card(
-      color: selecionado ? cores.fundo : cores.superficie,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => setState(() => _modo = modo),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(icone, color: cores.primaria),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(titulo,
-                            style: const TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600)),
-                        if (selo != null) ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: cores.primaria,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(selo,
-                                style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: cores == pergaminho
-                                        ? const Color(0xFFF9F5EB)
-                                        : const Color(0xFF0F2340))),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(descricao,
-                        style: Theme.of(context).textTheme.bodySmall),
-                  ],
-                ),
-              ),
-              RadioGroup<ModoOracao>(
-                groupValue: _modo,
-                onChanged: (v) => setState(() => _modo = v!),
-                child: Radio<ModoOracao>(
-                  value: modo,
-                  activeColor: cores.primaria,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

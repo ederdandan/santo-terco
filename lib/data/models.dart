@@ -100,12 +100,16 @@ class ImagemInfo {
 class Passo {
   final String fase; // abertura | contas_iniciais | dezena | encerramento
   final int dezena; // 0 fora das dezenas, 1..5 nas dezenas
-  final int conta; // 0 fora das Ave-Marias, 1..10 nas Ave-Marias
+  final int conta; // 0 fora das contas repetidas, 1..N nelas
   final String oracaoId;
-  final String? misterioId;
+  final String? misterioId; // mistério mariano ou chave de imagem da devoção
   final String feedback; // curto | longo | sino | longo_duplo | conclusao
   final String? tituloExtra; // ex: "Ave-Maria (Fé)"
   final List<String> oracoesExtras; // orações ditas junto neste passo
+  final int secao; // seção atual (mistério/coro/dor/dom), 0 fora delas
+  final int totalSecoes; // total de seções da devoção (barrinhas)
+  final int totalContas; // contas repetidas por seção (10, 7, 3, 24...)
+  final String? grupo; // conjunto mariano do passo (Rosário completo)
   const Passo({
     required this.fase,
     required this.dezena,
@@ -115,5 +119,9 @@ class Passo {
     required this.feedback,
     this.tituloExtra,
     this.oracoesExtras = const [],
+    this.secao = 0,
+    this.totalSecoes = 0,
+    this.totalContas = 10,
+    this.grupo,
   });
 }

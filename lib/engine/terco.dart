@@ -19,7 +19,20 @@ String nomeModo(ModoOracao m) {
   }
 }
 
-enum TipoTerco { mariano, misericordia, livre }
+/// Tipos de oração. Os três primeiros mantêm os índices originais porque o
+/// progresso salvo guarda `tipo.index` — novas devoções entram no fim.
+enum TipoTerco {
+  mariano,
+  misericordia,
+  livre,
+  rosario3,
+  rosario4,
+  saoMiguel,
+  saoJose,
+  lagrimas,
+  espiritoSanto,
+  santaTeresinha,
+}
 
 String nomeDevocao(TipoTerco t, String grupo) {
   switch (t) {
@@ -29,6 +42,32 @@ String nomeDevocao(TipoTerco t, String grupo) {
       return 'Divina Misericórdia';
     case TipoTerco.livre:
       return 'Terço Livre';
+    case TipoTerco.rosario3:
+      return 'Rosário completo (3 terços)';
+    case TipoTerco.rosario4:
+      return 'Rosário completo (4 terços)';
+    case TipoTerco.saoMiguel:
+      return 'São Miguel Arcanjo';
+    case TipoTerco.saoJose:
+      return 'São José';
+    case TipoTerco.lagrimas:
+      return 'Lágrimas de Nossa Senhora';
+    case TipoTerco.espiritoSanto:
+      return 'Espírito Santo';
+    case TipoTerco.santaTeresinha:
+      return 'Santa Teresinha';
+  }
+}
+
+/// Quantos terços a conclusão vale no histórico/sequência.
+int tercosDaDevocao(TipoTerco t) {
+  switch (t) {
+    case TipoTerco.rosario3:
+      return 3;
+    case TipoTerco.rosario4:
+      return 4;
+    default:
+      return 1;
   }
 }
 
@@ -47,10 +86,9 @@ String nomeGrupoPt(String grupo) {
   }
 }
 
-/// Gera a lista linear de passos de cada devoção (spec: 71 / 63 passos).
-List<Passo> gerarPassosMariano(String grupo) {
-  final repo = Repository.instance;
-  final misterios = repo.misteriosDoGrupo(grupo);
+/// Gera a lista linear de passos de cada devoção.
+/// Estruturas e fontes: assets/data/DEVOCoes_FONTES.md.
+List<Passo> _aberturaMariana() {
   final passos = <Passo>[];
   passos.add(const Passo(
       fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'));
@@ -65,19 +103,33 @@ List<Passo> gerarPassosMariano(String grupo) {
     passos.add(Passo(
         fase: 'contas_iniciais',
         dezena: 0,
-        conta: 0,
+        conta: i + 1,
+        totalContas: 3,
         oracaoId: 'ave_maria',
         feedback: 'curto',
         tituloExtra: 'Ave-Maria (${intencoes[i]})'));
   }
   passos.add(const Passo(
       fase: 'contas_iniciais', dezena: 0, conta: 0, oracaoId: 'gloria', feedback: 'longo'));
+  return passos;
+}
+
+/// As 5 dezenas de um conjunto mariano (12 passos por dezena).
+/// [secaoBase] desloca a numeração das barrinhas no Rosário completo.
+List<Passo> _dezenasGrupo(String grupo,
+    {int secaoBase = 0, int totalSecoes = 5}) {
+  final misterios = Repository.instance.misteriosDoGrupo(grupo);
+  final passos = <Passo>[];
   for (var d = 0; d < 5; d++) {
     final mist = misterios.length > d ? misterios[d] : null;
+    final secao = secaoBase + d + 1;
     passos.add(Passo(
       fase: 'dezena',
       dezena: d + 1,
       conta: 0,
+      secao: secao,
+      totalSecoes: totalSecoes,
+      grupo: grupo,
       oracaoId: 'pai_nosso',
       misterioId: mist?.id,
       feedback: 'sino',
@@ -88,6 +140,9 @@ List<Passo> gerarPassosMariano(String grupo) {
         fase: 'dezena',
         dezena: d + 1,
         conta: c,
+        secao: secao,
+        totalSecoes: totalSecoes,
+        grupo: grupo,
         oracaoId: 'ave_maria',
         misterioId: mist?.id,
         feedback: c == 5 ? 'curto_duplo' : 'curto',
@@ -97,21 +152,64 @@ List<Passo> gerarPassosMariano(String grupo) {
       fase: 'dezena',
       dezena: d + 1,
       conta: 0,
+      secao: secao,
+      totalSecoes: totalSecoes,
+      grupo: grupo,
       oracaoId: 'gloria',
       misterioId: mist?.id,
       feedback: 'longo',
       oracoesExtras: const ['o_meu_jesus'],
     ));
   }
-  passos.add(const Passo(
-      fase: 'encerramento', dezena: 0, conta: 0, oracaoId: 'infinitas_gracas', feedback: 'longo'));
-  passos.add(const Passo(
-      fase: 'encerramento', dezena: 0, conta: 0, oracaoId: 'salve_rainha', feedback: 'longo'));
-  passos.add(const Passo(
-      fase: 'encerramento', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'));
   return passos;
 }
 
+List<Passo> _encerramentoMariano() => const [
+      Passo(
+          fase: 'encerramento',
+          dezena: 0,
+          conta: 0,
+          oracaoId: 'infinitas_gracas',
+          feedback: 'longo'),
+      Passo(
+          fase: 'encerramento',
+          dezena: 0,
+          conta: 0,
+          oracaoId: 'salve_rainha',
+          feedback: 'longo'),
+      Passo(
+          fase: 'encerramento',
+          dezena: 0,
+          conta: 0,
+          oracaoId: 'sinal_cruz',
+          feedback: 'longo'),
+    ];
+
+/// Terço mariano de um conjunto: 71 passos.
+List<Passo> gerarPassosMariano(String grupo) => [
+      ..._aberturaMariana(),
+      ..._dezenasGrupo(grupo),
+      ..._encerramentoMariano(),
+    ];
+
+/// Rosário completo: abertura e encerramento únicos.
+/// 3 terços = Gozosos → Dolorosos → Gloriosos (15 mistérios, 191 passos).
+/// 4 terços = Gozosos → Luminosos → Dolorosos → Gloriosos (20, 251 passos).
+List<Passo> gerarPassosRosario(int tercos) {
+  final grupos = tercos == 3
+      ? ['gozosos', 'dolorosos', 'gloriosos']
+      : ['gozosos', 'luminosos', 'dolorosos', 'gloriosos'];
+  final totalSecoes = grupos.length * 5;
+  return [
+    ..._aberturaMariana(),
+    for (var i = 0; i < grupos.length; i++)
+      ..._dezenasGrupo(grupos[i],
+          secaoBase: i * 5, totalSecoes: totalSecoes),
+    ..._encerramentoMariano(),
+  ];
+}
+
+/// Divina Misericórdia: 63 passos.
 List<Passo> gerarPassosMisericordia() {
   final passos = <Passo>[];
   passos.add(const Passo(
@@ -124,12 +222,20 @@ List<Passo> gerarPassosMisericordia() {
       fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'creio', feedback: 'longo'));
   for (var d = 1; d <= 5; d++) {
     passos.add(Passo(
-        fase: 'dezena', dezena: d, conta: 0, oracaoId: 'eterno_pai', feedback: 'longo'));
+        fase: 'dezena',
+        dezena: d,
+        conta: 0,
+        secao: d,
+        totalSecoes: 5,
+        oracaoId: 'eterno_pai',
+        feedback: 'longo'));
     for (var c = 1; c <= 10; c++) {
       passos.add(Passo(
           fase: 'dezena',
           dezena: d,
           conta: c,
+          secao: d,
+          totalSecoes: 5,
           oracaoId: 'pela_dolorosa_paixao',
           feedback: c == 5 ? 'curto_duplo' : 'curto'));
     }
@@ -148,21 +254,593 @@ List<Passo> gerarPassosMisericordia() {
   return passos;
 }
 
+/// São Miguel Arcanjo — Coroa Angélica: 53 passos.
+/// Abertura (Sinal + "Deus, vinde" com Glória), 9 saudações aos coros
+/// (invocação + Pai-Nosso + 3 Ave-Marias), 4 Pai-Nossos finais
+/// (Miguel, Gabriel, Rafael, Anjo da Guarda), oração final e Sinal.
+List<Passo> gerarPassosSaoMiguel() {
+  const coros = [
+    'serafins', 'querubins', 'tronos', 'dominacoes', 'potestades',
+    'virtudes', 'principados', 'arcanjos', 'anjos',
+  ];
+  const nomes = [
+    'Serafins', 'Querubins', 'Tronos', 'Dominações', 'Potestades',
+    'Virtudes', 'Principados', 'Arcanjos', 'Anjos',
+  ];
+  final passos = <Passo>[
+    const Passo(
+        fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'),
+    const Passo(
+        fase: 'abertura',
+        dezena: 0,
+        conta: 0,
+        oracaoId: 'deus_vinde',
+        feedback: 'longo',
+        oracoesExtras: ['gloria']),
+  ];
+  for (var i = 0; i < 9; i++) {
+    passos.add(Passo(
+        fase: 'dezena',
+        dezena: i + 1,
+        conta: 0,
+        secao: i + 1,
+        totalSecoes: 9,
+        oracaoId: 'miguel_${coros[i]}',
+        misterioId: 'sao_miguel',
+        feedback: 'sino',
+        tituloExtra: '${i + 1}ª saudação — ${nomes[i]}'));
+    passos.add(Passo(
+        fase: 'dezena',
+        dezena: i + 1,
+        conta: 0,
+        secao: i + 1,
+        totalSecoes: 9,
+        oracaoId: 'pai_nosso',
+        misterioId: 'sao_miguel',
+        feedback: 'longo'));
+    for (var c = 1; c <= 3; c++) {
+      passos.add(Passo(
+          fase: 'dezena',
+          dezena: i + 1,
+          conta: c,
+          totalContas: 3,
+          secao: i + 1,
+          totalSecoes: 9,
+          oracaoId: 'ave_maria',
+          misterioId: 'sao_miguel',
+          feedback: 'curto'));
+    }
+  }
+  const finais = [
+    'São Miguel Arcanjo',
+    'São Gabriel Arcanjo',
+    'São Rafael Arcanjo',
+    'Anjo da Guarda',
+  ];
+  for (final quem in finais) {
+    passos.add(Passo(
+        fase: 'encerramento',
+        dezena: 0,
+        conta: 0,
+        oracaoId: 'pai_nosso',
+        feedback: 'longo',
+        tituloExtra: 'Pai-Nosso em honra de $quem'));
+  }
+  passos.add(const Passo(
+      fase: 'encerramento',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'miguel_oracao_final',
+      feedback: 'longo'));
+  passos.add(const Passo(
+      fase: 'encerramento', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'));
+  return passos;
+}
+
+/// São José: 70 passos. Estrutura do terço comum, 5 mistérios da vida de
+/// São José, conta grande "Meu glorioso São José...", 10× "São José,
+/// valei-me!", Glória; encerramento com o "Oremos" e o Sinal.
+List<Passo> gerarPassosSaoJose() {
+  const misterios = [
+    '1º Mistério — A aceitação do chamado de Deus (Mt 1,19-21)',
+    '2º Mistério — O acolhimento de Maria e Jesus (Mt 1,24-25)',
+    '3º Mistério — A fuga para o Egito (Mt 2,13-14)',
+    '4º Mistério — O retorno do Egito (Mt 2,19-20)',
+    '5º Mistério — A vida em Nazaré (Mt 2,22-23)',
+  ];
+  final passos = <Passo>[
+    const Passo(
+        fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'),
+    const Passo(
+        fase: 'abertura',
+        dezena: 0,
+        conta: 0,
+        oracaoId: 'oferecimento_jose',
+        feedback: 'longo'),
+    const Passo(
+        fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'creio', feedback: 'longo'),
+    const Passo(
+        fase: 'contas_iniciais',
+        dezena: 0,
+        conta: 0,
+        oracaoId: 'pai_nosso',
+        feedback: 'longo'),
+  ];
+  const intencoes = ['Fé', 'Esperança', 'Caridade'];
+  for (var i = 0; i < 3; i++) {
+    passos.add(Passo(
+        fase: 'contas_iniciais',
+        dezena: 0,
+        conta: i + 1,
+        totalContas: 3,
+        oracaoId: 'ave_maria',
+        feedback: 'curto',
+        tituloExtra: 'Ave-Maria (${intencoes[i]})'));
+  }
+  passos.add(const Passo(
+      fase: 'contas_iniciais', dezena: 0, conta: 0, oracaoId: 'gloria', feedback: 'longo'));
+  for (var d = 1; d <= 5; d++) {
+    passos.add(Passo(
+        fase: 'dezena',
+        dezena: d,
+        conta: 0,
+        secao: d,
+        totalSecoes: 5,
+        oracaoId: 'meu_glorioso_jose',
+        misterioId: 'gozosos_3',
+        feedback: 'sino',
+        tituloExtra: misterios[d - 1]));
+    for (var c = 1; c <= 10; c++) {
+      passos.add(Passo(
+          fase: 'dezena',
+          dezena: d,
+          conta: c,
+          secao: d,
+          totalSecoes: 5,
+          oracaoId: 'jose_valei_me',
+          misterioId: 'gozosos_3',
+          feedback: c == 5 ? 'curto_duplo' : 'curto'));
+    }
+    passos.add(Passo(
+        fase: 'dezena',
+        dezena: d,
+        conta: 0,
+        secao: d,
+        totalSecoes: 5,
+        oracaoId: 'gloria',
+        misterioId: 'gozosos_3',
+        feedback: 'longo',
+        oracoesExtras: const ['jose_rogai']));
+  }
+  passos.add(const Passo(
+      fase: 'encerramento',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'oremos_jose',
+      feedback: 'longo'));
+  passos.add(const Passo(
+      fase: 'encerramento', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'));
+  return passos;
+}
+
+/// Lágrimas de Nossa Senhora — Coroa das Lágrimas: 63 passos.
+/// Sinal + oração inicial; 7 grupos (Sete Dores) de conta grande + 7 contas
+/// pequenas; 3 vezes a invocação grande; oração final e Sinal.
+List<Passo> gerarPassosLagrimas() {
+  const dores = [
+    '1ª Dor — A profecia de Simeão',
+    '2ª Dor — A fuga para o Egito',
+    '3ª Dor — A perda do Menino Jesus por três dias',
+    '4ª Dor — O encontro com Jesus carregando a Cruz',
+    '5ª Dor — A crucificação e morte de Jesus',
+    '6ª Dor — Maria recebe Jesus descido da Cruz',
+    '7ª Dor — Maria acompanha Jesus à sepultura',
+  ];
+  final passos = <Passo>[
+    const Passo(
+        fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'),
+    const Passo(
+        fase: 'abertura',
+        dezena: 0,
+        conta: 0,
+        oracaoId: 'lagrimas_inicial',
+        feedback: 'longo'),
+  ];
+  for (var d = 1; d <= 7; d++) {
+    passos.add(Passo(
+        fase: 'dezena',
+        dezena: d,
+        conta: 0,
+        secao: d,
+        totalSecoes: 7,
+        oracaoId: 'lagrimas_grande',
+        misterioId: 'dolorosos_6',
+        feedback: 'sino',
+        tituloExtra: dores[d - 1]));
+    for (var c = 1; c <= 7; c++) {
+      passos.add(Passo(
+          fase: 'dezena',
+          dezena: d,
+          conta: c,
+          totalContas: 7,
+          secao: d,
+          totalSecoes: 7,
+          oracaoId: 'lagrimas_pequena',
+          misterioId: 'dolorosos_6',
+          feedback: c == 4 ? 'curto_duplo' : 'curto'));
+    }
+  }
+  for (var i = 0; i < 3; i++) {
+    passos.add(Passo(
+        fase: 'encerramento',
+        dezena: 0,
+        conta: 0,
+        oracaoId: 'lagrimas_grande',
+        feedback: 'longo',
+        tituloExtra: 'Vede, ó Jesus (${i + 1}/3)'));
+  }
+  passos.add(const Passo(
+      fase: 'encerramento',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'lagrimas_final',
+      feedback: 'longo'));
+  passos.add(const Passo(
+      fase: 'encerramento', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'));
+  return passos;
+}
+
+/// Espírito Santo — terço dos 7 dons: 67 passos.
+/// Sinal, Creio, Pai-Nosso, 3 Ave-Marias, Glória; 7 mistérios (um por dom,
+/// ordem de Is 11,2) com invocação do dom + 7× "Vinde, Espírito Santo";
+/// 3 Glórias finais e Sinal.
+List<Passo> gerarPassosEspiritoSanto() {
+  const dons = [
+    'sabedoria', 'entendimento', 'conselho', 'fortaleza',
+    'ciencia', 'piedade', 'temor',
+  ];
+  const nomes = [
+    'Sabedoria', 'Entendimento', 'Conselho', 'Fortaleza',
+    'Ciência', 'Piedade', 'Temor de Deus',
+  ];
+  final passos = <Passo>[
+    const Passo(
+        fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'),
+    const Passo(
+        fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'creio', feedback: 'longo'),
+    const Passo(
+        fase: 'contas_iniciais',
+        dezena: 0,
+        conta: 0,
+        oracaoId: 'pai_nosso',
+        feedback: 'longo'),
+  ];
+  const intencoes = ['Fé', 'Esperança', 'Caridade'];
+  for (var i = 0; i < 3; i++) {
+    passos.add(Passo(
+        fase: 'contas_iniciais',
+        dezena: 0,
+        conta: i + 1,
+        totalContas: 3,
+        oracaoId: 'ave_maria',
+        feedback: 'curto',
+        tituloExtra: 'Ave-Maria (${intencoes[i]})'));
+  }
+  passos.add(const Passo(
+      fase: 'contas_iniciais', dezena: 0, conta: 0, oracaoId: 'gloria', feedback: 'longo'));
+  for (var d = 1; d <= 7; d++) {
+    passos.add(Passo(
+        fase: 'dezena',
+        dezena: d,
+        conta: 0,
+        secao: d,
+        totalSecoes: 7,
+        oracaoId: 'espirito_${dons[d - 1]}',
+        misterioId: 'gloriosos_3',
+        feedback: 'sino',
+        tituloExtra: 'º Mistério — Dom da ${nomes[d - 1]}'
+            .replaceFirst('Dom da Temor', 'Dom do Temor')
+            .replaceFirst('Dom da Entendimento', 'Dom do Entendimento')
+            .replaceFirst('Dom da Conselho', 'Dom do Conselho')));
+    for (var c = 1; c <= 7; c++) {
+      passos.add(Passo(
+          fase: 'dezena',
+          dezena: d,
+          conta: c,
+          totalContas: 7,
+          secao: d,
+          totalSecoes: 7,
+          oracaoId: 'vinde_espirito',
+          misterioId: 'gloriosos_3',
+          feedback: c == 4 ? 'curto_duplo' : 'curto'));
+    }
+  }
+  for (var i = 0; i < 3; i++) {
+    passos.add(Passo(
+        fase: 'encerramento',
+        dezena: 0,
+        conta: 0,
+        oracaoId: 'gloria',
+        feedback: 'longo',
+        tituloExtra: 'Glória ao Pai (${i + 1}/3)'));
+  }
+  passos.add(const Passo(
+      fase: 'encerramento', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'));
+  return passos;
+}
+
+/// Santa Teresinha — terço das 24 Glórias: 29 passos.
+/// Sinal + oração à Santíssima Trindade; 24 Glórias (um por ano de vida da
+/// santa) com a jaculatória; Pai-Nosso, Ave-Maria e Sinal.
+List<Passo> gerarPassosSantaTeresinha() {
+  final passos = <Passo>[
+    const Passo(
+        fase: 'abertura', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'),
+    const Passo(
+        fase: 'abertura',
+        dezena: 0,
+        conta: 0,
+        oracaoId: 'teresinha_inicial',
+        feedback: 'longo'),
+  ];
+  for (var c = 1; c <= 24; c++) {
+    passos.add(Passo(
+        fase: 'dezena',
+        dezena: 1,
+        conta: c,
+        totalContas: 24,
+        secao: c,
+        totalSecoes: 24,
+        oracaoId: 'gloria',
+        misterioId: 'santa_teresinha',
+        feedback: c % 6 == 0 ? 'curto_duplo' : 'curto',
+        tituloExtra: 'Glória $c de 24',
+        oracoesExtras: const ['teresinha_rogai']));
+  }
+  passos.add(const Passo(
+      fase: 'encerramento',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'pai_nosso',
+      feedback: 'longo'));
+  passos.add(const Passo(
+      fase: 'encerramento',
+      dezena: 0,
+      conta: 0,
+      oracaoId: 'ave_maria',
+      feedback: 'curto'));
+  passos.add(const Passo(
+      fase: 'encerramento', dezena: 0, conta: 0, oracaoId: 'sinal_cruz', feedback: 'longo'));
+  return passos;
+}
+
+/// Gera os passos de qualquer tipo (ponto único usado pelo controller,
+/// pela descrição de progresso e pelos testes).
+List<Passo> gerarPassos(TipoTerco tipo, String grupo, {int livreTotal = 50}) {
+  switch (tipo) {
+    case TipoTerco.mariano:
+      return gerarPassosMariano(grupo);
+    case TipoTerco.misericordia:
+      return gerarPassosMisericordia();
+    case TipoTerco.rosario3:
+      return gerarPassosRosario(3);
+    case TipoTerco.rosario4:
+      return gerarPassosRosario(4);
+    case TipoTerco.saoMiguel:
+      return gerarPassosSaoMiguel();
+    case TipoTerco.saoJose:
+      return gerarPassosSaoJose();
+    case TipoTerco.lagrimas:
+      return gerarPassosLagrimas();
+    case TipoTerco.espiritoSanto:
+      return gerarPassosEspiritoSanto();
+    case TipoTerco.santaTeresinha:
+      return gerarPassosSantaTeresinha();
+    case TipoTerco.livre:
+      return List.generate(
+          livreTotal,
+          (i) => Passo(
+              fase: 'dezena',
+              dezena: (i ~/ 10) + 1,
+              conta: (i % 10) + 1,
+              secao: (i ~/ 10) + 1,
+              totalSecoes: (livreTotal + 9) ~/ 10,
+              oracaoId: 'livre',
+              feedback: (i % 10 == 9) ? 'longo' : 'curto',
+              tituloExtra: 'Conta ${i + 1}'));
+  }
+}
+
+/// Descrição de onde a oração parou, para o cartão "Continuar".
+String descricaoOndeParou(TipoTerco tipo, String grupo, int indice,
+    {int livreTotal = 50}) {
+  final passos = gerarPassos(tipo, grupo, livreTotal: livreTotal);
+  if (passos.isEmpty) return '';
+  final i = indice.clamp(0, passos.length - 1);
+  final p = passos[i];
+  final faltam = passos.length - i;
+  final partes = <String>[nomeDevocao(tipo, grupo)];
+  if ((tipo == TipoTerco.rosario3 || tipo == TipoTerco.rosario4) &&
+      p.grupo != null) {
+    final tercos = tipo == TipoTerco.rosario3 ? 3 : 4;
+    final ordem = tercos == 3
+        ? ['gozosos', 'dolorosos', 'gloriosos']
+        : ['gozosos', 'luminosos', 'dolorosos', 'gloriosos'];
+    partes.add(
+        '${ordem.indexOf(p.grupo!) + 1}º terço · Mistérios ${nomeGrupoPt(p.grupo!)}');
+  }
+  if (p.secao > 0 && p.totalSecoes > 0) {
+    final rotulo = switch (tipo) {
+      TipoTerco.saoMiguel => 'saudação',
+      TipoTerco.lagrimas => 'dor',
+      TipoTerco.espiritoSanto => 'dom',
+      TipoTerco.santaTeresinha => 'Glória',
+      _ => 'mistério',
+    };
+    partes.add('${p.secao}º $rotulo de ${p.totalSecoes}');
+  }
+  if (p.conta > 0) partes.add('conta ${p.conta} de ${p.totalContas}');
+  partes.add('faltam $faltam passos');
+  return partes.join(' · ');
+}
+
+/// Uma devoção do catálogo (tela Devoções e "Minhas devoções").
+class DevocaoInfo {
+  final String id;
+  final TipoTerco tipo;
+  final String nome;
+  final String subtitulo;
+  final String categoria;
+  final String icone; // glifo desenhado no cartão
+  final int minutos;
+  final String estrutura; // texto do detalhe
+  const DevocaoInfo({
+    required this.id,
+    required this.tipo,
+    required this.nome,
+    required this.subtitulo,
+    required this.categoria,
+    required this.icone,
+    required this.minutos,
+    required this.estrutura,
+  });
+  int get passos => gerarPassos(tipo, 'gozosos').length;
+}
+
+const catalogoDevocoes = <DevocaoInfo>[
+  DevocaoInfo(
+    id: 'misericordia',
+    tipo: TipoTerco.misericordia,
+    nome: 'Divina Misericórdia',
+    subtitulo: '63 passos · ± 15 min',
+    categoria: 'Misericórdia e Paixão',
+    icone: '✝',
+    minutos: 15,
+    estrutura:
+        'Abertura com Pai-Nosso, Ave-Maria e Creio. Cinco dezenas: "Eterno Pai" '
+        'e dez vezes "Pela sua dolorosa Paixão, tende misericórdia de nós e do '
+        'mundo inteiro". Encerramento com três vezes "Deus Santo, Deus Forte, '
+        'Deus Imortal".',
+  ),
+  DevocaoInfo(
+    id: 'lagrimas',
+    tipo: TipoTerco.lagrimas,
+    nome: 'Lágrimas de Nossa Senhora',
+    subtitulo: '7 dores · ± 12 min',
+    categoria: 'Misericórdia e Paixão',
+    icone: '💧',
+    minutos: 12,
+    estrutura:
+        'Coroa das Lágrimas (Irmã Amália, Campinas). Oração inicial diante de '
+        'Jesus Crucificado e sete grupos, um por cada Dor de Maria: na conta '
+        'grande, "Vede, ó Jesus, que são as lágrimas daquela que mais vos amou '
+        'na Terra"; nas sete contas pequenas, "Meu Jesus, ouvi os nossos rogos, '
+        'pelas lágrimas de vossa Mãe Santíssima". No fim, a invocação grande '
+        'três vezes e a oração final.',
+  ),
+  DevocaoInfo(
+    id: 'sao_miguel',
+    tipo: TipoTerco.saoMiguel,
+    nome: 'São Miguel Arcanjo',
+    subtitulo: 'Coroa Angélica · 9 coros · ± 15 min',
+    categoria: 'Anjos e santos',
+    icone: '⚔',
+    minutos: 15,
+    estrutura:
+        'Coroa Angélica: abertura "Deus, vinde em meu auxílio" com o Glória; '
+        'nove saudações aos coros dos anjos — Serafins, Querubins, Tronos, '
+        'Dominações, Potestades, Virtudes, Principados, Arcanjos e Anjos — '
+        'cada uma com a sua invocação, um Pai-Nosso e três Ave-Marias. '
+        'Encerramento com quatro Pai-Nossos: São Miguel, São Gabriel, São '
+        'Rafael e o Anjo da Guarda, e a oração final.',
+  ),
+  DevocaoInfo(
+    id: 'sao_jose',
+    tipo: TipoTerco.saoJose,
+    nome: 'São José',
+    subtitulo: '5 mistérios · ± 15 min',
+    categoria: 'Anjos e santos',
+    icone: '✿',
+    minutos: 15,
+    estrutura:
+        'Estrutura do terço comum, meditando cinco mistérios da vida de São '
+        'José no Evangelho de Mateus. Na conta grande: "Meu glorioso São José, '
+        'nas vossas maiores aflições e tribulações, não vos valeu o anjo do '
+        'Senhor? Valei-me, São José!"; nas dez contas pequenas: "São José, '
+        'valei-me!". Encerramento com o "Oremos" a São José.',
+  ),
+  DevocaoInfo(
+    id: 'santa_teresinha',
+    tipo: TipoTerco.santaTeresinha,
+    nome: 'Santa Teresinha',
+    subtitulo: '24 Glórias · ± 5 min',
+    categoria: 'Anjos e santos',
+    icone: '🌹',
+    minutos: 5,
+    estrutura:
+        'Terço das 24 Glórias: oração à Santíssima Trindade agradecendo os 24 '
+        'anos de Santa Teresinha na Terra e pedindo uma graça; 24 Glórias ao '
+        'Pai, um por ano de vida da santa, cada um com "Santa Teresinha do '
+        'Menino Jesus e da Sagrada Face, rogai por nós". Encerramento com '
+        'Pai-Nosso e Ave-Maria.',
+  ),
+  DevocaoInfo(
+    id: 'espirito_santo',
+    tipo: TipoTerco.espiritoSanto,
+    nome: 'Espírito Santo',
+    subtitulo: '7 dons · ± 12 min',
+    categoria: 'Espírito Santo',
+    icone: '🕊',
+    minutos: 12,
+    estrutura:
+        'Terço dos sete dons: abertura com Creio, Pai-Nosso, três Ave-Marias e '
+        'Glória; sete mistérios, um por dom — Sabedoria, Entendimento, '
+        'Conselho, Fortaleza, Ciência, Piedade e Temor de Deus — cada um com a '
+        'invocação do dom e sete vezes "Vinde, Espírito Santo, e enchei o '
+        'coração dos vossos fiéis". Encerramento com três Glórias.',
+  ),
+  DevocaoInfo(
+    id: 'livre',
+    tipo: TipoTerco.livre,
+    nome: 'Terço Livre',
+    subtitulo: 'Contador 1–N',
+    categoria: 'Espírito Santo',
+    icone: '☰',
+    minutos: 0,
+    estrutura:
+        'Contador livre de contas para a sua oração pessoal, no número que '
+        'você escolher nos Ajustes.',
+  ),
+];
+
+DevocaoInfo? devocaoPorId(String id) {
+  for (final d in catalogoDevocoes) {
+    if (d.id == id) return d;
+  }
+  return null;
+}
+
 class HistoricoItem {
   final DateTime data;
   final String devocao;
   final int duracaoSegundos;
+  final int tercos; // Rosário completo vale 3 ou 4
   HistoricoItem(
-      {required this.data, required this.devocao, required this.duracaoSegundos});
+      {required this.data,
+      required this.devocao,
+      required this.duracaoSegundos,
+      this.tercos = 1});
   Map<String, dynamic> toJson() => {
         'data': data.toIso8601String(),
         'devocao': devocao,
         'duracaoSegundos': duracaoSegundos,
+        'tercos': tercos,
       };
   factory HistoricoItem.fromJson(Map<String, dynamic> j) => HistoricoItem(
         data: DateTime.parse(j['data'] as String),
         devocao: j['devocao'] as String,
         duracaoSegundos: (j['duracaoSegundos'] as num).toInt(),
+        tercos: (j['tercos'] as num?)?.toInt() ?? 1,
       );
 }
 
@@ -181,7 +859,10 @@ class Settings extends ChangeNotifier {
   int tema = 0; // 0 Pergaminho, 1 Azul Mariano, 2 Noite
   int tamanhoTexto = 1; // 0 pequeno, 1 normal, 2 grande
   bool imagensPropriasSubstituem = false;
+  bool incluirMinhasImagens = false; // fotos do usuário na rotação
   int tercoLivreN = 50;
+  List<String> favoritas = ['misericordia', 'sao_miguel', 'sao_jose'];
+  Map<String, int> modosPorDevocao = {}; // id da devoção -> ModoOracao.index
   List<String> diasRezados = []; // 'yyyy-MM-dd'
   List<HistoricoItem> historico = [];
 
@@ -200,7 +881,17 @@ class Settings extends ChangeNotifier {
     tema = p.getInt('tema') ?? 0;
     tamanhoTexto = p.getInt('tamanhoTexto') ?? 1;
     imagensPropriasSubstituem = p.getBool('imagensPropriasSubstituem') ?? false;
+    incluirMinhasImagens = p.getBool('incluirMinhasImagens') ?? false;
     tercoLivreN = p.getInt('tercoLivreN') ?? 50;
+    favoritas = p.getStringList('favoritas') ??
+        ['misericordia', 'sao_miguel', 'sao_jose'];
+    final modos = p.getString('modosPorDevocao');
+    if (modos != null) {
+      try {
+        modosPorDevocao = (jsonDecode(modos) as Map<String, dynamic>)
+            .map((k, v) => MapEntry(k, (v as num).toInt()));
+      } catch (_) {}
+    }
     diasRezados = p.getStringList('diasRezados') ?? [];
     final hist = p.getString('historico');
     if (hist != null) {
@@ -226,7 +917,10 @@ class Settings extends ChangeNotifier {
     await p.setInt('tema', tema);
     await p.setInt('tamanhoTexto', tamanhoTexto);
     await p.setBool('imagensPropriasSubstituem', imagensPropriasSubstituem);
+    await p.setBool('incluirMinhasImagens', incluirMinhasImagens);
     await p.setInt('tercoLivreN', tercoLivreN);
+    await p.setStringList('favoritas', favoritas);
+    await p.setString('modosPorDevocao', jsonEncode(modosPorDevocao));
     await p.setStringList('diasRezados', diasRezados);
     await p.setString(
         'historico', jsonEncode(historico.map((e) => e.toJson()).toList()));
@@ -272,11 +966,44 @@ class Settings extends ChangeNotifier {
   static String _chaveDia(DateTime d) =>
       '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
+  int get totalTercos =>
+      historico.fold(0, (soma, h) => soma + h.tercos);
+
+  bool ehFavorita(String id) => favoritas.contains(id);
+
+  Future<void> alternarFavorita(String id) async {
+    await update(() {
+      if (favoritas.contains(id)) {
+        favoritas.remove(id);
+      } else {
+        favoritas.add(id);
+      }
+    });
+  }
+
+  /// Último modo usado nesta devoção (ou o modo padrão).
+  ModoOracao modoDaDevocao(String id) {
+    final i = modosPorDevocao[id];
+    if (i == null || i < 0 || i >= ModoOracao.values.length) {
+      return modoPadrao;
+    }
+    return ModoOracao.values[i];
+  }
+
+  Future<void> lembrarModo(String id, ModoOracao modo) async {
+    await update(() => modosPorDevocao[id] = modo.index);
+  }
+
   Future<void> registrarConclusao(
-      {required DateTime inicio, required String devocao}) async {
+      {required DateTime inicio,
+      required String devocao,
+      int tercos = 1}) async {
     final duracao = DateTime.now().difference(inicio).inSeconds;
     historico.add(HistoricoItem(
-        data: inicio, devocao: devocao, duracaoSegundos: duracao));
+        data: inicio,
+        devocao: devocao,
+        duracaoSegundos: duracao,
+        tercos: tercos));
     final chave = _chaveDia(inicio);
     if (!diasRezados.contains(chave)) diasRezados.add(chave);
     notifyListeners();
@@ -301,6 +1028,15 @@ class Settings extends ChangeNotifier {
   }
 }
 
+/// Posição da imagem na dezena: Ave-Maria [conta] (1..10) → imagem
+/// conta-1 quando há 10 imagens; com menos imagens, distribui as
+/// Ave-Marias proporcionalmente. Conta 0 (anúncio/Glória) → imagem 1.
+int posicaoImagem(int conta, int totalImagens) {
+  if (conta <= 1 || totalImagens <= 1) return 0;
+  if (totalImagens >= 10) return (conta - 1).clamp(0, totalImagens - 1);
+  return ((conta - 1) * totalImagens ~/ 10).clamp(0, totalImagens - 1);
+}
+
 /// Controlador da sessão de oração em curso.
 class TercoController extends ChangeNotifier {
   static final TercoController instance = TercoController._();
@@ -315,6 +1051,10 @@ class TercoController extends ChangeNotifier {
   bool ativo = false;
   bool bolso = false;
   bool pausado = false; // modo guiado
+  /// Pausa natural entre terços do Rosário completo: ao fim de um conjunto,
+  /// o app espera o próximo avanço (Volume+/toque) em vez de seguir direto.
+  bool aguardandoTransicao = false;
+  String? proximoGrupoTransicao;
   Timer? _timerGuiado;
   DateTime? _inicioPasso;
   int tercoLivreTotal = 50;
@@ -328,9 +1068,11 @@ class TercoController extends ChangeNotifier {
   bool get noPrimeiro => indice == 0;
   bool get noUltimo => indice == passos.length - 1;
 
-  /// Imagem atual do mistério (regra MVP com 3 imagens:
-  /// Ave-Marias 1-4 → imagem 1; 5-7 → imagem 2; 8-10 → imagem 3.
-  /// Fora das Ave-Marias, imagem 1.)
+  /// Imagem atual do mistério: uma imagem por Ave-Maria (10 imagens por
+  /// mistério). Ave-Maria 1 → imagem 1 (a mais representativa, fixa);
+  /// Ave-Marias 2–10 → imagens 2–10, embaralhadas a cada terço. Se o
+  /// mistério tiver menos de 10 imagens, as Ave-Marias se distribuem
+  /// entre as existentes. Fora das Ave-Marias, imagem 1.
   ImagemInfo? imagemAtual() {
     final p = passoAtual;
     if (p.misterioId == null) return null;
@@ -341,15 +1083,17 @@ class TercoController extends ChangeNotifier {
         ordemImagens[_chaveCurta(mid)] ??
         List.generate(lista.length, (i) => i);
     int pos;
-    if (p.conta >= 1 && p.conta <= 4) {
-      pos = 0;
-    } else if (p.conta >= 5 && p.conta <= 7) {
-      pos = 1;
-    } else if (p.conta >= 8) {
-      pos = 2;
-    } else {
-      pos = 0;
+    if (tipo != TipoTerco.mariano &&
+        tipo != TipoTerco.rosario3 &&
+        tipo != TipoTerco.rosario4 &&
+        p.secao > 0) {
+      // Devoções: a imagem gira a cada seção (coro, dor, dom, Glória).
+      pos = (p.secao - 1) % lista.length;
+      final ordemDev = ordemImagens[mid] ??
+          List.generate(lista.length, (i) => i);
+      return lista[ordemDev[pos.clamp(0, ordemDev.length - 1)]];
     }
+    pos = posicaoImagem(p.conta, lista.length);
     if (pos >= ordem.length) pos = ordem.length - 1;
     final idx = ordem[pos];
     return lista[idx];
@@ -357,10 +1101,10 @@ class TercoController extends ChangeNotifier {
 
   int indiceImagemAtual() {
     final p = passoAtual;
-    if (p.conta >= 1 && p.conta <= 4) return 0;
-    if (p.conta >= 5 && p.conta <= 7) return 1;
-    if (p.conta >= 8) return 2;
-    return 0;
+    final total = p.misterioId == null
+        ? 10
+        : Repository.instance.imagensDe(p.misterioId!).length;
+    return posicaoImagem(p.conta, total == 0 ? 10 : total);
   }
 
   String _chaveCurta(String id) {
@@ -385,21 +1129,9 @@ class TercoController extends ChangeNotifier {
     this.grupo = grupo;
     this.modo = modo;
     tercoLivreTotal = livreTotal ?? Settings.instance.tercoLivreN;
-    if (tipo == TipoTerco.mariano) {
-      passos = gerarPassosMariano(grupo);
-    } else if (tipo == TipoTerco.misericordia) {
-      passos = gerarPassosMisericordia();
-    } else {
-      passos = List.generate(
-          tercoLivreTotal,
-          (i) => Passo(
-              fase: 'dezena',
-              dezena: (i ~/ 10) + 1,
-              conta: (i % 10) + 1,
-              oracaoId: 'livre',
-              feedback: (i % 10 == 9) ? 'longo' : 'curto',
-              tituloExtra: 'Conta ${i + 1}'));
-    }
+    passos = gerarPassos(tipo, grupo, livreTotal: tercoLivreTotal);
+    aguardandoTransicao = false;
+    proximoGrupoTransicao = null;
     ordemImagens = Settings.instance.sortearOrdemImagens();
     indice = continuarDe ?? 0;
     inicio = DateTime.now();
@@ -420,8 +1152,40 @@ class TercoController extends ChangeNotifier {
     return true;
   }
 
+  /// Verdadeiro quando o passo atual fecha um conjunto do Rosário completo
+  /// (Glória da 5ª dezena) e ainda há outro terço pela frente.
+  bool get _fechaConjuntoRosario {
+    if (tipo != TipoTerco.rosario3 && tipo != TipoTerco.rosario4) {
+      return false;
+    }
+    if (indice + 1 >= passos.length) return false;
+    final atual = passoAtual;
+    final proximo = passos[indice + 1];
+    return atual.grupo != null &&
+        proximo.grupo != null &&
+        atual.grupo != proximo.grupo;
+  }
+
   Future<void> avancar() async {
     if (!ativo || !_debounce()) return;
+    if (aguardandoTransicao) {
+      // A pausa entre terços termina neste avanço: segue para o próximo
+      // conjunto. Nunca avança sozinho no modo volume/toque.
+      aguardandoTransicao = false;
+      proximoGrupoTransicao = null;
+    } else if (_fechaConjuntoRosario) {
+      aguardandoTransicao = true;
+      proximoGrupoTransicao = passos[indice + 1].grupo;
+      _timerGuiado?.cancel();
+      onPasso?.call(const Passo(
+          fase: 'transicao',
+          dezena: 0,
+          conta: 0,
+          oracaoId: 'transicao',
+          feedback: 'sino'));
+      notifyListeners();
+      return;
+    }
     if (noUltimo) {
       await concluir();
       return;
@@ -436,6 +1200,12 @@ class TercoController extends ChangeNotifier {
 
   Future<void> voltar() async {
     if (!ativo || !_debounce()) return;
+    if (aguardandoTransicao) {
+      aguardandoTransicao = false;
+      proximoGrupoTransicao = null;
+      notifyListeners();
+      return;
+    }
     if (noPrimeiro) return;
     indice--;
     _inicioPasso = DateTime.now();
@@ -452,7 +1222,7 @@ class TercoController extends ChangeNotifier {
 
   void _agendarGuiado() {
     _timerGuiado?.cancel();
-    if (pausado) return;
+    if (pausado || aguardandoTransicao) return;
     final segundos = Settings.instance.ritmoSegundos;
     _timerGuiado = Timer(Duration(seconds: segundos), () {
       if (ativo && !pausado) avancar();
@@ -485,11 +1255,21 @@ class TercoController extends ChangeNotifier {
     _timerGuiado?.cancel();
     ativo = false;
     final devocao = nomeDevocao(tipo, grupo);
-    await Settings.instance
-        .registrarConclusao(inicio: inicio, devocao: devocao);
+    await Settings.instance.registrarConclusao(
+        inicio: inicio, devocao: devocao, tercos: tercosDaDevocao(tipo));
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('progresso');
     onConcluir?.call();
+    notifyListeners();
+  }
+
+  /// Encerra sem concluir: apaga o progresso (só com confirmação na tela).
+  Future<void> encerrarSemConcluir() async {
+    _timerGuiado?.cancel();
+    ativo = false;
+    aguardandoTransicao = false;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('progresso');
     notifyListeners();
   }
 

@@ -50,7 +50,7 @@ class ConclusaoScreen extends StatelessWidget {
                                 .textTheme
                                 .headlineMedium),
                       ),
-                      Text('${settings.historico.length} terços',
+                      Text('${settings.totalTercos} terços',
                           style: Theme.of(context).textTheme.bodySmall),
                     ],
                   ),

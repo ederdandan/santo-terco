@@ -1,7 +1,7 @@
 name: santo_terco
 description: "Santo Terço — reze o terço sem olhar para a tela: botões de volume com a tela apagada, toque ou modo guiado, com pinturas sacras dos mistérios."
 publish_to: "none"
-version: 1.0.5+6
+version: 1.1.0+7
 
 environment:
   sdk: ^3.11.0
@@ -42,66 +42,27 @@ flutter:
     - assets/sounds/tic.wav
     - assets/sounds/sino.wav
     - assets/sounds/sino_triplo.wav
-    - assets/images/misterios/goz_1/01.webp
-    - assets/images/misterios/goz_1/02.webp
-    - assets/images/misterios/goz_1/03.webp
-    - assets/images/misterios/goz_2/01.webp
-    - assets/images/misterios/goz_2/02.webp
-    - assets/images/misterios/goz_2/03.webp
-    - assets/images/misterios/goz_3/01.webp
-    - assets/images/misterios/goz_3/02.webp
-    - assets/images/misterios/goz_3/03.webp
-    - assets/images/misterios/goz_4/01.webp
-    - assets/images/misterios/goz_4/02.webp
-    - assets/images/misterios/goz_4/03.webp
-    - assets/images/misterios/goz_5/01.webp
-    - assets/images/misterios/goz_5/02.webp
-    - assets/images/misterios/goz_5/03.webp
-    - assets/images/misterios/lum_1/01.webp
-    - assets/images/misterios/lum_1/02.webp
-    - assets/images/misterios/lum_1/03.webp
-    - assets/images/misterios/lum_2/01.webp
-    - assets/images/misterios/lum_2/02.webp
-    - assets/images/misterios/lum_2/03.webp
-    - assets/images/misterios/lum_3/01.webp
-    - assets/images/misterios/lum_3/02.webp
-    - assets/images/misterios/lum_3/03.webp
-    - assets/images/misterios/lum_4/01.webp
-    - assets/images/misterios/lum_4/02.webp
-    - assets/images/misterios/lum_4/03.webp
-    - assets/images/misterios/lum_5/01.webp
-    - assets/images/misterios/lum_5/02.webp
-    - assets/images/misterios/lum_5/03.webp
-    - assets/images/misterios/dol_1/01.webp
-    - assets/images/misterios/dol_1/02.webp
-    - assets/images/misterios/dol_1/03.webp
-    - assets/images/misterios/dol_2/01.webp
-    - assets/images/misterios/dol_2/02.webp
-    - assets/images/misterios/dol_2/03.webp
-    - assets/images/misterios/dol_3/01.webp
-    - assets/images/misterios/dol_3/02.webp
-    - assets/images/misterios/dol_3/03.webp
-    - assets/images/misterios/dol_4/01.webp
-    - assets/images/misterios/dol_4/02.webp
-    - assets/images/misterios/dol_4/03.webp
-    - assets/images/misterios/dol_5/01.webp
-    - assets/images/misterios/dol_5/02.webp
-    - assets/images/misterios/dol_5/03.webp
-    - assets/images/misterios/glo_1/01.webp
-    - assets/images/misterios/glo_1/02.webp
-    - assets/images/misterios/glo_1/03.webp
-    - assets/images/misterios/glo_2/01.webp
-    - assets/images/misterios/glo_2/02.webp
-    - assets/images/misterios/glo_2/03.webp
-    - assets/images/misterios/glo_3/01.webp
-    - assets/images/misterios/glo_3/02.webp
-    - assets/images/misterios/glo_3/03.webp
-    - assets/images/misterios/glo_4/01.webp
-    - assets/images/misterios/glo_4/02.webp
-    - assets/images/misterios/glo_4/03.webp
-    - assets/images/misterios/glo_5/01.webp
-    - assets/images/misterios/glo_5/02.webp
-    - assets/images/misterios/glo_5/03.webp
+    - assets/images/misterios/goz_1/
+    - assets/images/misterios/goz_2/
+    - assets/images/misterios/goz_3/
+    - assets/images/misterios/goz_4/
+    - assets/images/misterios/goz_5/
+    - assets/images/misterios/lum_1/
+    - assets/images/misterios/lum_2/
+    - assets/images/misterios/lum_3/
+    - assets/images/misterios/lum_4/
+    - assets/images/misterios/lum_5/
+    - assets/images/misterios/dol_1/
+    - assets/images/misterios/dol_2/
+    - assets/images/misterios/dol_3/
+    - assets/images/misterios/dol_4/
+    - assets/images/misterios/dol_5/
+    - assets/images/misterios/glo_1/
+    - assets/images/misterios/glo_2/
+    - assets/images/misterios/glo_3/
+    - assets/images/misterios/glo_4/
+    - assets/images/misterios/glo_5/
+    - assets/images/devocoes/
     - assets/images/misericordia.webp
   fonts:
     - family: Cinzel

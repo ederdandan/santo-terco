@@ -91,22 +91,26 @@ class _AjustesScreenState extends State<AjustesScreen> {
                 },
               ),
             ]),
-            _grupo(context, 'IMAGENS DOS MISTÉRIOS', [
-              const ListTile(
-                title: Text('Imagens por dezena'),
-                trailing: Text('Até 3'),
+            _grupo(context, 'IMAGENS', [
+              ListTile(
+                title: const Text('Galeria de imagens'),
+                subtitle: const Text(
+                    'Imagens do app e as suas. As do app não podem ser '
+                    'deletadas; as suas, sim.'),
+                trailing: const Icon(Icons.photo_library),
+                onTap: () => Navigator.pushNamed(context, '/galeria'),
               ),
               SwitchListTile(
-                title: const Text('Imagens próprias substituem as do app'),
-                value: s.imagensPropriasSubstituem,
+                title: const Text('Minhas imagens na oração'),
+                subtitle: const Text(
+                    'Inclui as suas imagens na rotação durante as dezenas'),
+                value: s.incluirMinhasImagens,
                 onChanged: (v) =>
-                    s.update(() => s.imagensPropriasSubstituem = v),
+                    s.update(() => s.incluirMinhasImagens = v),
               ),
               const ListTile(
-                title: Text('Adicionar imagens da galeria'),
-                subtitle: Text(
-                    'Em breve: escolha fotos do celular para um mistério.'),
-                trailing: Icon(Icons.photo_library),
+                title: Text('Imagens por dezena'),
+                trailing: Text('Até 10'),
               ),
             ]),
             _grupo(context, 'SENTIR AS CONTAS', [

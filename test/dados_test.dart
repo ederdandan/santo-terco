@@ -4,9 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Valida os JSONs de dados sem precisar do Flutter (lê do disco).
 void main() {
-  test('oracoes.json tem 12 orações completas', () {
+  test('oracoes.json tem 42 orações completas', () {
     final data = jsonDecode(File('assets/data/oracoes.json').readAsStringSync()) as List;
-    expect(data.length, 12);
+    expect(data.length, 42);
     for (final e in data) {
       final m = e as Map<String, dynamic>;
       expect(m['texto'] as String, isNotEmpty);

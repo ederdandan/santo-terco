@@ -12,7 +12,10 @@ import 'hardware/tts_service.dart';
 import 'theme/theme.dart';
 import 'ui/screens/ajustes.dart';
 import 'ui/screens/conclusao.dart';
+import 'ui/screens/devocoes.dart';
+import 'ui/screens/galeria.dart';
 import 'ui/screens/historico.dart';
+import 'ui/screens/rosario.dart';
 import 'ui/screens/home.dart';
 import 'ui/screens/imagem_cheia.dart';
 import 'ui/screens/prayer.dart';
@@ -219,6 +222,9 @@ class SantoTercoApp extends StatelessWidget {
               '/ajustes': (_) => const AjustesScreen(),
               '/historico': (_) => const HistoricoScreen(),
               '/imagem': (_) => const ImagemCheiaScreen(),
+              '/devocoes': (_) => const DevocoesScreen(),
+              '/rosario': (_) => const RosarioScreen(),
+              '/galeria': (_) => const GaleriaScreen(),
             },
           ),
         );

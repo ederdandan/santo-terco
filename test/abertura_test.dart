@@ -31,11 +31,11 @@ void main() {
 
   test('Repository.load() parseia os JSON reais dos assets', () async {
     await Repository.instance.load();
-    expect(Repository.instance.oracoes.length, 12);
+    expect(Repository.instance.oracoes.length, 42);
     expect(Repository.instance.oracoes['ave_maria']?.texto, isNotEmpty);
     expect(Repository.instance.misterios.length, 20);
     expect(Repository.instance.misteriosDoGrupo('luminosos').length, 5);
-    expect(Repository.instance.imagensDe('lum_1').length, 3);
+    expect(Repository.instance.imagensDe('lum_1').length, 10);
   });
 
   testWidgets('abertura: carregamento visível, depois a tela inicial',

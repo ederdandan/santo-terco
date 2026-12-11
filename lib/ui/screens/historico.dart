@@ -101,7 +101,7 @@ class _HistoricoScreenState extends State<HistoricoScreen> {
           const SizedBox(height: 16),
           Text('${s.sequenciaDias} dias seguidos',
               style: Theme.of(context).textTheme.headlineMedium),
-          Text('${s.historico.length} terços rezados no total',
+          Text('${s.totalTercos} terços rezados no total',
               style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 16),
           if (itensDoMes.isEmpty)

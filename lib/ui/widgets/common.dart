@@ -90,16 +90,53 @@ class BarrasDezenas extends StatelessWidget {
   }
 }
 
-/// 10 segmentos das contas da dezena.
+/// Barrinhas de progresso das seções (5 mistérios, 9 coros, 15/20 do
+/// Rosário completo, 7 dores/dons, 24 Glórias).
+class BarrasProgresso extends StatelessWidget {
+  final int total;
+  final int atual; // 1..total, 0 = fora das seções
+  final AppCores cores;
+  const BarrasProgresso(
+      {super.key, required this.total, required this.atual, required this.cores});
+  @override
+  Widget build(BuildContext context) {
+    if (total <= 0) return const SizedBox.shrink();
+    return Row(
+      children: List.generate(total, (i) {
+        final n = i + 1;
+        return Expanded(
+          child: Container(
+            height: 6,
+            margin: const EdgeInsets.symmetric(horizontal: 2),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(3),
+              color: n == atual
+                  ? cores.primaria
+                  : n < atual
+                      ? cores.dourado
+                      : cores.borda,
+            ),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+/// Segmentos das contas da seção (10 Ave-Marias, 7 contas, 3, 24...).
 class SegmentosContas extends StatelessWidget {
-  final int contaAtual; // 0..10
+  final int contaAtual;
+  final int totalContas;
   final AppCores cores;
   const SegmentosContas(
-      {super.key, required this.contaAtual, required this.cores});
+      {super.key,
+      required this.contaAtual,
+      this.totalContas = 10,
+      required this.cores});
   @override
   Widget build(BuildContext context) {
     return Row(
-      children: List.generate(10, (i) {
+      children: List.generate(totalContas, (i) {
         final n = i + 1;
         final atual = n == contaAtual;
         final feita = n < contaAtual;
@@ -174,8 +211,7 @@ class ImagemMisterio extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              'Imagem ${indiceImagem + 1} de $totalImagens'
-                              '${totalImagens == 3 ? ' · 1–4, 5–7, 8–10' : ''}',
+                              'Imagem ${indiceImagem + 1} de $totalImagens',
                               style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 13,
