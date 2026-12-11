@@ -108,5 +108,8 @@ void main() {
       avisos,
     );
     expect(avisos.single, contains('não iniciou'));
+    // v1.0.4: aviso curto na tela, sem stack trace (detalhe vai ao log).
+    expect(avisos.single, isNot(contains('falhou')));
+    expect(avisos.single.length, lessThan(80));
   });
 }

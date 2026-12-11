@@ -94,9 +94,11 @@ Future<void> passoOpcional(
   } on TimeoutException {
     avisos.add('$nome não respondeu em ${limite.inSeconds} s e foi ignorado.');
     debugPrint('INICIALIZAÇÃO: $nome estourou o timeout de $limite');
-  } catch (e) {
-    avisos.add('$nome não iniciou: $e');
-    debugPrint('INICIALIZAÇÃO: $nome falhou: $e');
+  } catch (e, stack) {
+    // Aviso curto e legível na tela; o detalhe completo vai para o log.
+    // (v1.0.3 despejou o stack trace inteiro no diálogo do Eder.)
+    avisos.add('$nome não iniciou e foi ignorado.');
+    debugPrint('INICIALIZAÇÃO: $nome falhou: $e\n$stack');
   }
 }
 
