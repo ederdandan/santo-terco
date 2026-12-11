@@ -1,7 +1,7 @@
 name: santo_terco
 description: "Santo Terço — reze o terço sem olhar para a tela: botões de volume com a tela apagada, toque ou modo guiado, com pinturas sacras dos mistérios."
 publish_to: "none"
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.11.0
@@ -24,6 +24,14 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
+
+# v1.0.1: permission_handler_android 14.x exige compileSdk 37 (API 37,
+# Cinnamon Bun, ainda em preview e sem plataforma instalada aqui nem no
+# Actions estável). A 13.0.1 compila com compileSdk 35 e é a implementação
+# da linha 13.x do permission_handler 13.1.1. Sem este override o
+# resolvedor pega a 14.2.1 e nenhum build (manual ou Gradle) compila.
+dependency_overrides:
+  permission_handler_android: 13.0.1
 
 flutter:
   uses-material-design: true
