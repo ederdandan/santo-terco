@@ -3,12 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../data/galeria.dart';
 import '../../data/models.dart';
+import '../../data/repository.dart';
 import '../../engine/terco.dart';
 import '../widgets/common.dart';
+import '../widgets/visualizador.dart';
 
-/// Galeria de imagens: "Imagens do app" (pinturas que vêm com o app,
-/// nunca deletáveis) e "Minhas imagens" (adicionadas pelo usuário,
-/// deletáveis com confirmação). Regra do Eder, sem exceção.
+/// Galeria de imagens agrupada (v1.2.0): "Minhas imagens" e, depois,
+/// as imagens do app por grupo — Mistérios Gozosos, Luminosos,
+/// Dolorosos e Gloriosos (subgrupo por mistério), Divina Misericórdia
+/// e Devoções. Imagem do app nunca é deletável; só as do usuário, com
+/// confirmação (regra do Eder). Grades preguiçosas (slivers): só as
+/// miniaturas visíveis são construídas/decodificadas.
 class GaleriaScreen extends StatefulWidget {
   const GaleriaScreen({super.key});
   @override
@@ -53,266 +58,203 @@ class _GaleriaScreenState extends State<GaleriaScreen> {
     }
   }
 
+  void _abrirGrupo(GrupoGaleria grupo, int indice) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => VisualizadorImagens(
+          itens: grupo.imagens.map(ItemVisualizador.doApp).toList(),
+          indiceInicial: indice,
+          rotuloTopo: grupo.subtitulo == null
+              ? grupo.titulo
+              : '${grupo.titulo} · ${grupo.subtitulo}',
+        ),
+      ),
+    );
+  }
+
+  void _abrirMinha(int indice) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => VisualizadorImagens(
+          itens: _galeria.minhas.map(ItemVisualizador.doUsuario).toList(),
+          indiceInicial: indice,
+          rotuloTopo: 'Minhas imagens',
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cores = coresDe(context);
-    final doApp = _galeria.imagensDoApp;
     final minhas = _galeria.minhas;
+    final grupos = agruparImagensDoApp(Repository.instance);
+    final totalApp = grupos.fold(0, (a, g) => a + g.imagens.length);
+    final tema = Theme.of(context).textTheme;
+
+    Widget cabecalho(String titulo, [String? subtitulo]) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(titulo.toUpperCase(), style: tema.labelMedium),
+              if (subtitulo != null) ...[
+                const SizedBox(height: 2),
+                Text(subtitulo, style: tema.bodySmall),
+              ],
+            ],
+          ),
+        );
+
+    Widget grade({
+      required int total,
+      required Widget Function(int i) celula,
+    }) =>
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+          sliver: SliverGrid.builder(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+            ),
+            itemCount: total,
+            itemBuilder: (ctx, i) => celula(i),
+          ),
+        );
+
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-          children: [
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.arrow_back),
-                  onPressed: () => Navigator.pop(context),
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 20, 0),
+                child: Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                    Expanded(
+                      child: Text('Galeria de imagens',
+                          style: tema.headlineMedium),
+                    ),
+                  ],
                 ),
-                Expanded(
-                  child: Text('Galeria de imagens',
-                      style: Theme.of(context).textTheme.headlineMedium),
-                ),
-              ],
+              ),
             ),
-            const SizedBox(height: 16),
-            Text('MINHAS IMAGENS',
-                style: Theme.of(context).textTheme.labelMedium),
-            const SizedBox(height: 6),
-            Text(
-                'As imagens que você adicionar. Só estas podem ser deletadas.',
-                style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 12),
+            SliverToBoxAdapter(
+              child: cabecalho('Minhas imagens',
+                  'As imagens que você adicionar. Só estas podem ser deletadas.'),
+            ),
             if (minhas.isEmpty)
-              Card(
+              SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(
-                      'Você ainda não adicionou nenhuma imagem. Toque em "Adicionar imagem" para colocar uma foto sua — de um santo de devoção, da família, de uma igreja.',
-                      style: Theme.of(context).textTheme.bodyMedium),
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                          'Você ainda não adicionou nenhuma imagem. Toque em "Adicionar imagem" para colocar uma foto sua — de um santo de devoção, da família, de uma igreja.',
+                          style: tema.bodyMedium),
+                    ),
+                  ),
                 ),
               )
             else
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
+              grade(
+                total: minhas.length,
+                celula: (i) => GestureDetector(
+                  onTap: () => _abrirMinha(i),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.file(File(minhas[i].caminho),
+                        fit: BoxFit.cover,
+                        cacheWidth: 300,
+                        errorBuilder: (_, __, ___) => Container(
+                            color: cores.fundo,
+                            child: Icon(Icons.broken_image_outlined,
+                                color: cores.dourado))),
+                  ),
                 ),
-                itemCount: minhas.length,
-                itemBuilder: (ctx, i) {
-                  final imagem = minhas[i];
-                  return GestureDetector(
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) =>
-                              _ImagemCheiaUsuario(imagem: imagem)),
+              ),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                child: Column(
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: _adicionar,
+                        icon: const Icon(Icons.add_photo_alternate_outlined),
+                        label: const Text('Adicionar imagem'),
+                      ),
                     ),
+                    SwitchListTile(
+                      title: const Text('Minhas imagens na oração'),
+                      subtitle: const Text(
+                          'Inclui as suas imagens na rotação durante as dezenas.'),
+                      value: Settings.instance.incluirMinhasImagens,
+                      onChanged: (v) => Settings.instance
+                          .update(
+                              () => Settings.instance.incluirMinhasImagens = v)
+                          .then((_) => setState(() {})),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: cabecalho('Imagens do app',
+                  '$totalApp pinturas sacras que vêm com o Santo Terço, '
+                  'agrupadas por mistério e devoção. Elas fazem parte do '
+                  'app e não podem ser deletadas.'),
+            ),
+            for (final grupo in grupos) ...[
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(grupo.titulo,
+                          style: tema.titleMedium?.copyWith(
+                              fontFamily: 'Cormorant Garamond',
+                              fontSize: 22)),
+                      if (grupo.subtitulo != null)
+                        Text(grupo.subtitulo!, style: tema.bodySmall),
+                    ],
+                  ),
+                ),
+              ),
+              grade(
+                total: grupo.imagens.length,
+                celula: (i) {
+                  final ImagemInfo imagem = grupo.imagens[i];
+                  return GestureDetector(
+                    onTap: () => _abrirGrupo(grupo, i),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: Image.file(File(imagem.caminho),
+                      child: Image.asset('assets/${imagem.arquivo}',
                           fit: BoxFit.cover,
                           cacheWidth: 300,
+                          alignment: Alignment(
+                              imagem.focalX * 2 - 1, imagem.focalY * 2 - 1),
                           errorBuilder: (_, __, ___) => Container(
                               color: cores.fundo,
-                              child: Icon(Icons.broken_image_outlined,
+                              child: Icon(Icons.church_outlined,
                                   color: cores.dourado))),
                     ),
                   );
                 },
               ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _adicionar,
-                icon: const Icon(Icons.add_photo_alternate_outlined),
-                label: const Text('Adicionar imagem'),
-              ),
-            ),
-            const SizedBox(height: 8),
-            SwitchListTile(
-              title: const Text('Minhas imagens na oração'),
-              subtitle: const Text(
-                  'Inclui as suas imagens na rotação durante as dezenas.'),
-              value: Settings.instance.incluirMinhasImagens,
-              onChanged: (v) => Settings.instance
-                  .update(() => Settings.instance.incluirMinhasImagens = v)
-                  .then((_) => setState(() {})),
-              contentPadding: EdgeInsets.zero,
-            ),
-            const SizedBox(height: 24),
-            Text('IMAGENS DO APP',
-                style: Theme.of(context).textTheme.labelMedium),
-            const SizedBox(height: 6),
-            Text(
-                '${doApp.length} pinturas sacras que vêm com o Santo Terço. '
-                'Elas fazem parte do app e não podem ser deletadas.',
-                style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 12),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-              ),
-              itemCount: doApp.length,
-              itemBuilder: (ctx, i) {
-                final imagem = doApp[i];
-                return GestureDetector(
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => _ImagemCheiaApp(imagem: imagem)),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.asset('assets/${imagem.arquivo}',
-                        fit: BoxFit.cover,
-                        cacheWidth: 300,
-                        alignment: Alignment(
-                            imagem.focalX * 2 - 1, imagem.focalY * 2 - 1),
-                        errorBuilder: (_, __, ___) => Container(
-                            color: cores.fundo,
-                            child: Icon(Icons.church_outlined,
-                                color: cores.dourado))),
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Tela cheia de uma imagem do app: título, autor, ano. Sem excluir —
-/// imagem do app não pode ser deletada.
-class _ImagemCheiaApp extends StatelessWidget {
-  final ImagemInfo imagem;
-  const _ImagemCheiaApp({required this.imagem});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white),
-                  onPressed: () => Navigator.pop(context),
-                ),
-                const Expanded(
-                  child: Text('Imagem do app',
-                      style: TextStyle(color: Colors.white70)),
-                ),
-              ],
-            ),
-            Expanded(
-              child: InteractiveViewer(
-                child: Image.asset('assets/${imagem.arquivo}',
-                    fit: BoxFit.contain),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  Text(imagem.obra,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontFamily: 'Cormorant Garamond',
-                          fontSize: 24,
-                          color: Colors.white)),
-                  const SizedBox(height: 4),
-                  Text(
-                      '${imagem.artista}${imagem.ano != null ? ' · ${imagem.ano}' : ''}',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white70)),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Tela cheia de uma imagem do usuário: pode deletar, com confirmação.
-class _ImagemCheiaUsuario extends StatelessWidget {
-  final ImagemUsuario imagem;
-  const _ImagemCheiaUsuario({required this.imagem});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Row(
-              children: [
-                IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white),
-                  onPressed: () => Navigator.pop(context),
-                ),
-                const Expanded(
-                  child: Text('Minha imagem',
-                      style: TextStyle(color: Colors.white70)),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline, color: Colors.white),
-                  tooltip: 'Deletar imagem',
-                  onPressed: () async {
-                    final deletar = await showDialog<bool>(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        title: const Text('Deletar esta imagem?'),
-                        content: const Text(
-                            'A imagem sai da galeria e do aparelho.'),
-                        actions: [
-                          TextButton(
-                              onPressed: () => Navigator.pop(ctx, false),
-                              child: const Text('Cancelar')),
-                          TextButton(
-                              onPressed: () => Navigator.pop(ctx, true),
-                              child: const Text('Deletar')),
-                        ],
-                      ),
-                    );
-                    if (deletar == true) {
-                      await GaleriaStore.instance.deletar(imagem.id);
-                      if (context.mounted) Navigator.pop(context);
-                    }
-                  },
-                ),
-              ],
-            ),
-            Expanded(
-              child: InteractiveViewer(
-                child: Image.file(File(imagem.caminho), fit: BoxFit.contain),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Text(imagem.titulo,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontFamily: 'Cormorant Garamond',
-                      fontSize: 24,
-                      color: Colors.white)),
-            ),
+            ],
+            const SliverToBoxAdapter(child: SizedBox(height: 24)),
           ],
         ),
       ),

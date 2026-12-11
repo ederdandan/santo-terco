@@ -195,6 +195,12 @@ class ImagemMisterio extends StatelessWidget {
                   Image.asset(
                     'assets/${imagem!.arquivo}',
                     fit: BoxFit.cover,
+                    // Decodifica perto do tamanho exibido, não nos
+                    // 1080px do arquivo (memória e fluidez, v1.2.0).
+                    cacheWidth: (MediaQuery.sizeOf(context).width *
+                            MediaQuery.devicePixelRatioOf(context))
+                        .round()
+                        .clamp(600, 1200),
                     alignment: Alignment(
                         imagem!.focalX * 2 - 1, imagem!.focalY * 2 - 1),
                     errorBuilder: (_, __, ___) => _placeholderGrande(),

@@ -422,15 +422,15 @@
  {
   "misterioId": "goz_4",
   "arquivo": "images/misterios/goz_4/01.webp",
-  "obra": "Apresentação no Templo (Scrovegni)",
-  "artista": "Giotto",
-  "ano": 1305,
+  "obra": "Apresentação de Jesus no Templo (Bruxelas)",
+  "artista": "Philippe de Champaigne",
+  "ano": 1648,
   "pontoFocal": {
    "x": 0.5,
    "y": 0.5
   },
   "licenca": "Public domain",
-  "fonteUrl": "https://commons.wikimedia.org/wiki/File:Giotto_-_Scrovegni_-_-08-_-_Presentation_of_the_Virgin_in_the_Temple.jpg",
+  "fonteUrl": "https://commons.wikimedia.org/wiki/File:Philippe_de_Champaigne-Pr%C3%A9sentation_au_temple.jpg",
   "placeholder": false
  },
  {
@@ -590,9 +590,9 @@
  {
   "misterioId": "goz_5",
   "arquivo": "images/misterios/goz_5/03.webp",
-  "obra": "Cristo entre os Doutores (Scrovegni)",
-  "artista": "Giotto",
-  "ano": 1305,
+  "obra": "Jesus entre os Doutores",
+  "artista": "Albrecht Dürer",
+  "ano": 1506,
   "pontoFocal": {
    "x": 0.5,
    "y": 0.5

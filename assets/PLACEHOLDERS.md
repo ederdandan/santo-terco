@@ -28,3 +28,10 @@ Fotografias históricas de Teresa de Lisieux (1873–1897).
 
 Todas convertidas para WebP (qualidade 80), lado maior de no máximo 1080px, sem ampliação
 das fotografias históricas, cujos originais são menores que isso.
+
+## Correções de imagens dos mistérios
+
+| Arquivo | Obra | Artista | Ano | Licença (Commons) | Fonte |
+|---|---|---|---|---|---|
+| `images/misterios/goz_4/01.webp` | Apresentação de Jesus no Templo (Bruxelas) | Philippe de Champaigne | 1648 | Public domain | https://commons.wikimedia.org/wiki/File:Philippe_de_Champaigne-Pr%C3%A9sentation_au_temple.jpg |
+| `images/misterios/goz_5/03.webp` | Jesus entre os Doutores | Albrecht Dürer | 1506 | Public domain | https://commons.wikimedia.org/wiki/File:Albrecht_D%C3%BCrer_-_Jesus_among_the_Doctors_-_Google_Art_Project.jpg |

@@ -92,3 +92,73 @@ class Repository {
     return const [];
   }
 }
+
+/// Um grupo da galeria: cabeçalho + imagens (v1.2.0, galeria agrupada —
+/// antes era uma grade única com as 207 pinturas misturadas).
+class GrupoGaleria {
+  final String titulo; // ex.: "Mistérios Gozosos"
+  final String? subtitulo; // ex.: "1º mistério · A Anunciação"
+  final List<ImagemInfo> imagens;
+  const GrupoGaleria({
+    required this.titulo,
+    this.subtitulo,
+    required this.imagens,
+  });
+}
+
+const _nomesDevocaoGaleria = {
+  'sao_miguel': 'São Miguel Arcanjo',
+  'santa_teresinha': 'Santa Teresinha',
+  'sao_jose': 'São José',
+  'lagrimas': 'Lágrimas de Nossa Senhora',
+  'espirito_santo': 'Espírito Santo',
+};
+
+/// Agrupa as imagens do app para a galeria: os quatro conjuntos de
+/// mistérios (subgrupo por mistério, com nome), Divina Misericórdia e
+/// Devoções. Nenhuma imagem fica de fora: chaves desconhecidas caem em
+/// "Devoções" com o próprio nome.
+List<GrupoGaleria> agruparImagensDoApp(Repository repo) {
+  final grupos = <GrupoGaleria>[];
+  const ordemGrupos = ['gozosos', 'luminosos', 'dolorosos', 'gloriosos'];
+  const nomesGrupos = {
+    'gozosos': 'Mistérios Gozosos',
+    'luminosos': 'Mistérios Luminosos',
+    'dolorosos': 'Mistérios Dolorosos',
+    'gloriosos': 'Mistérios Gloriosos',
+  };
+  final chavesUsadas = <String>{};
+  for (final grupo in ordemGrupos) {
+    for (final m in repo.misteriosDoGrupo(grupo)) {
+      final imagens = repo.imagensDe(m.id);
+      if (imagens.isEmpty) continue;
+      // Marca a chave curta (goz_1) como usada para não repetir depois.
+      for (final img in imagens) {
+        chavesUsadas.add(img.misterioId);
+      }
+      grupos.add(GrupoGaleria(
+        titulo: nomesGrupos[grupo]!,
+        subtitulo: '${m.numero}º mistério · ${m.titulo}',
+        imagens: imagens,
+      ));
+    }
+  }
+  if (repo.imagemMisericordia != null) {
+    grupos.add(GrupoGaleria(
+      titulo: 'Divina Misericórdia',
+      imagens: [repo.imagemMisericordia!],
+    ));
+  }
+  final devocoes = repo.imagensPorMisterio.entries
+      .where((e) => !chavesUsadas.contains(e.key))
+      .toList()
+    ..sort((a, b) => a.key.compareTo(b.key));
+  for (final e in devocoes) {
+    grupos.add(GrupoGaleria(
+      titulo: 'Devoções',
+      subtitulo: _nomesDevocaoGaleria[e.key] ?? e.key,
+      imagens: e.value,
+    ));
+  }
+  return grupos;
+}

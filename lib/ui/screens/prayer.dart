@@ -42,6 +42,30 @@ class _PrayerScreenState extends State<PrayerScreen> {
   void _onChange() {
     if (mounted) setState(() {});
     aplicarWakeLock();
+    _precacheProximaImagem();
+  }
+
+  /// Pré-carrega a pintura da próxima Ave-Maria (decodificada no tamanho
+  /// da tela) para a troca a cada conta não piscar (v1.2.0).
+  void _precacheProximaImagem() {
+    if (!mounted || !_controller.ativo || _controller.passos.isEmpty) return;
+    final passo = _controller.passoAtual;
+    final mid = passo.misterioId;
+    if (mid == null || passo.conta <= 0) return;
+    final lista = Repository.instance.imagensDe(mid);
+    if (lista.length < 2) return;
+    final ordem = _controller.ordemImagens[mid] ??
+        List.generate(lista.length, (i) => i);
+    final pos = _controller.indiceImagemAtual() + 1;
+    if (pos >= ordem.length) return;
+    final proxima = lista[ordem[pos].clamp(0, lista.length - 1)];
+    final largura = (MediaQuery.sizeOf(context).width *
+            MediaQuery.devicePixelRatioOf(context))
+        .round()
+        .clamp(600, 1200);
+    precacheImage(
+        ResizeImage(AssetImage('assets/${proxima.arquivo}'), width: largura),
+        context);
   }
 
   void _irConclusao() {
@@ -418,7 +442,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
                     .caminho),
                 height: 250,
                 width: double.infinity,
-                fit: BoxFit.cover),
+                fit: BoxFit.cover,
+                cacheWidth: 900),
           ),
           const SizedBox(height: 16),
         ] else if (imgDevocao != null) ...[
