@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 import 'models.dart';
+import '../engine/terco.dart' show TipoTerco;
 
 /// Carrega orações, mistérios e imagens dos JSONs em assets/data.
 class Repository {
@@ -11,6 +12,7 @@ class Repository {
   List<Misterio> misterios = [];
   Map<String, List<ImagemInfo>> imagensPorMisterio = {};
   ImagemInfo? imagemMisericordia;
+  Map<String, dynamic> montfort = {};
 
   bool _loaded = false;
 
@@ -43,6 +45,13 @@ class Repository {
       }
     } catch (_) {
       // Sem imagens.json, as telas usam o medalhão desenhado.
+    }
+    try {
+      montfort = jsonDecode(
+        await rootBundle.loadString('assets/data/montfort.json'),
+      ) as Map<String, dynamic>;
+    } catch (_) {
+      montfort = {};
     }
     _loaded = true;
   }
@@ -161,4 +170,58 @@ List<GrupoGaleria> agruparImagensDoApp(Repository repo) {
     ));
   }
   return grupos;
+}
+
+
+/// Ponto de meditação de Montfort para uma conta (v1.5.0).
+class Meditacao {
+  final String texto;
+  final String rotulo; // ex.: "4ª Ave-Maria", "Pai-Nosso", "Credo"
+  final bool ia; // Luminosos: criado por IA, não é texto de Montfort
+  const Meditacao(this.texto, this.rotulo, {this.ia = false});
+}
+
+extension MontfortRepo on Repository {
+  /// Um ponto para cada conta do terço mariano e do Rosário completo:
+  /// Credo, Pai-Nosso e 3 Ave-Marias iniciais, e em cada dezena o
+  /// Pai-Nosso + as 10 Ave-Marias. Fora disso, null.
+  Meditacao? meditacaoPara(Passo passo, TipoTerco tipo) {
+    if (tipo != TipoTerco.mariano &&
+        tipo != TipoTerco.rosario3 &&
+        tipo != TipoTerco.rosario4) {
+      return null;
+    }
+    final abertura = montfort['abertura'] as Map<String, dynamic>?;
+    if (passo.oracaoId == 'creio' && abertura != null) {
+      final pontos = (abertura['credo'] as List).cast<String>();
+      return Meditacao(
+        pontos.asMap().entries.map((e) => '${e.key + 1}º ${e.value}').join('\n'),
+        'Credo',
+      );
+    }
+    if (passo.fase == 'contas_iniciais' && abertura != null) {
+      if (passo.oracaoId == 'pai_nosso') {
+        return Meditacao(abertura['paiNosso'] as String, 'Pai-Nosso');
+      }
+      if (passo.oracaoId == 'ave_maria' && passo.conta >= 1 && passo.conta <= 3) {
+        final lista = (abertura['aveMarias'] as List).cast<String>();
+        return Meditacao(lista[passo.conta - 1], '${passo.conta}ª Ave-Maria');
+      }
+      return null;
+    }
+    if (passo.fase == 'dezena' && passo.misterioId != null) {
+      final misterios = montfort['misterios'] as Map<String, dynamic>?;
+      final m = misterios?[passo.misterioId] as Map<String, dynamic>?;
+      if (m == null) return null;
+      final ia = m['ia'] == true;
+      if (passo.oracaoId == 'pai_nosso') {
+        return Meditacao(m['paiNosso'] as String, 'Pai-Nosso', ia: ia);
+      }
+      if (passo.oracaoId == 'ave_maria' && passo.conta >= 1 && passo.conta <= 10) {
+        final lista = (m['aveMarias'] as List).cast<String>();
+        return Meditacao(lista[passo.conta - 1], '${passo.conta}ª Ave-Maria', ia: ia);
+      }
+    }
+    return null;
+  }
 }

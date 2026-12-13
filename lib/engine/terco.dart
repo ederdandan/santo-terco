@@ -1129,6 +1129,9 @@ class Settings extends ChangeNotifier {
   int tamanhoTexto = 1; // 0 pequeno, 1 normal, 2 grande
   bool imagensPropriasSubstituem = false;
   bool incluirMinhasImagens = false; // fotos do usuário na rotação
+  bool meditacaoMontfort = true; // ponto de meditação em cada conta
+  bool mostrarPinturas = true; // pinturas durante a oração
+  bool lerMeditacaoGuiado = false; // narração lê o ponto antes da conta
   int tercoLivreN = 50;
   List<String> favoritas = ['misericordia', 'sao_miguel', 'sao_jose'];
   Map<String, int> modosPorDevocao = {}; // id da devoção -> ModoOracao.index
@@ -1151,6 +1154,9 @@ class Settings extends ChangeNotifier {
     tamanhoTexto = p.getInt('tamanhoTexto') ?? 1;
     imagensPropriasSubstituem = p.getBool('imagensPropriasSubstituem') ?? false;
     incluirMinhasImagens = p.getBool('incluirMinhasImagens') ?? false;
+    meditacaoMontfort = p.getBool('meditacaoMontfort') ?? true;
+    mostrarPinturas = p.getBool('mostrarPinturas') ?? true;
+    lerMeditacaoGuiado = p.getBool('lerMeditacaoGuiado') ?? false;
     tercoLivreN = p.getInt('tercoLivreN') ?? 50;
     favoritas =
         p.getStringList('favoritas') ??
@@ -1189,6 +1195,9 @@ class Settings extends ChangeNotifier {
     await p.setInt('tamanhoTexto', tamanhoTexto);
     await p.setBool('imagensPropriasSubstituem', imagensPropriasSubstituem);
     await p.setBool('incluirMinhasImagens', incluirMinhasImagens);
+    await p.setBool('meditacaoMontfort', meditacaoMontfort);
+    await p.setBool('mostrarPinturas', mostrarPinturas);
+    await p.setBool('lerMeditacaoGuiado', lerMeditacaoGuiado);
     await p.setInt('tercoLivreN', tercoLivreN);
     await p.setStringList('favoritas', favoritas);
     await p.setString('modosPorDevocao', jsonEncode(modosPorDevocao));

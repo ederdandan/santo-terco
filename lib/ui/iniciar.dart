@@ -198,6 +198,28 @@ class _FolhaModoState extends State<FolhaModo> {
                 icone: Icons.music_note,
               ),
               const SizedBox(height: 8),
+              if (widget.tipo == TipoTerco.mariano ||
+                  widget.tipo == TipoTerco.rosario3 ||
+                  widget.tipo == TipoTerco.rosario4) ...[
+                SwitchListTile(
+                  title: const Text('Meditação de Montfort'),
+                  subtitle: const Text(
+                    'Um ponto para meditar em cada conta',
+                  ),
+                  value: settings.meditacaoMontfort,
+                  onChanged: (v) =>
+                      settings.update(() => settings.meditacaoMontfort = v),
+                  contentPadding: EdgeInsets.zero,
+                ),
+                SwitchListTile(
+                  title: const Text('Mostrar as pinturas'),
+                  subtitle: const Text('Uma imagem para cada Ave-Maria'),
+                  value: settings.mostrarPinturas,
+                  onChanged: (v) =>
+                      settings.update(() => settings.mostrarPinturas = v),
+                  contentPadding: EdgeInsets.zero,
+                ),
+              ],
               SwitchListTile(
                 title: const Text('Vibração nas contas'),
                 value: settings.vibracao,

@@ -319,7 +319,16 @@ class TvReceptor extends ChangeNotifier {
       'totalContas': passo.totalContas,
       'secao': passo.secao,
       'totalSecoes': passo.totalSecoes,
-      'imagem': imagem?.arquivo,
+      'imagem': Settings.instance.mostrarPinturas ? imagem?.arquivo : null,
+      'meditacao': Settings.instance.meditacaoMontfort
+          ? repo.meditacaoPara(passo, c.tipo)?.texto
+          : null,
+      'meditacaoRotulo': Settings.instance.meditacaoMontfort
+          ? repo.meditacaoPara(passo, c.tipo)?.rotulo
+          : null,
+      'meditacaoIa':
+          Settings.instance.meditacaoMontfort &&
+          (repo.meditacaoPara(passo, c.tipo)?.ia ?? false),
       'proximaImagem': proximaImagem,
       'obra': obra,
     };

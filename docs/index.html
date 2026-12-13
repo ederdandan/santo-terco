@@ -47,6 +47,10 @@
   .centro .grande{font-size:88px;line-height:1.08;text-shadow:0 4px 20px #000}
   .centro .detalhe{font-size:30px;color:#F3E9D2;text-shadow:0 2px 12px #000;margin-top:16px;line-height:1.4}
   #medalhao{font-size:150px;color:#D4AF37;text-shadow:0 4px 24px #000;line-height:1}
+  #meditacao{position:absolute;left:56px;right:56px;top:56px;text-align:center;display:none}
+  #meditacao .rotulo{font-size:24px;letter-spacing:.26em;color:#D4AF37;text-transform:uppercase;
+    text-shadow:0 2px 12px #000;margin-bottom:10px}
+  #meditacao .texto{font-size:54px;line-height:1.15;text-shadow:0 4px 18px #000}
 </style>
 </head>
 <body>
@@ -76,6 +80,10 @@
     <div class="rotulo" id="centroRotulo"></div>
     <div class="grande" id="centroGrande"></div>
     <div class="detalhe" id="centroDetalhe"></div>
+  </div>
+  <div id="meditacao">
+    <div class="rotulo" id="medRotulo"></div>
+    <div class="texto" id="medTexto"></div>
   </div>
   <div id="rodape">
     <div>
@@ -233,6 +241,9 @@
     document.getElementById('parear').className = 'tela';
     document.getElementById('apresentacao').className = 'tela ativa';
     mostrarFoto(p.imagem || '');
+    var medCaixa = document.getElementById('meditacao');
+    medCaixa.style.top = '56px'; medCaixa.style.bottom = 'auto';
+    medCaixa.style.display = 'none';
     precarregar(p.proximaImagem || '');
 
     if (p.concluido) {
@@ -252,10 +263,14 @@
       document.getElementById('rodape').style.display = 'none';
       centro('', p.anuncio.rotulo || '', p.anuncio.titulo || '',
         p.anuncio.detalhe || '');
+      mostrarMeditacao(p);
+      document.getElementById('meditacao').style.top = 'auto';
+      document.getElementById('meditacao').style.bottom = '36px';
       return;
     }
     document.getElementById('centro').style.display = 'none';
     document.getElementById('rodape').style.display = 'flex';
+    mostrarMeditacao(p);
     document.getElementById('subtitulo').textContent = p.subtitulo || '';
     document.getElementById('titulo').textContent = p.titulo || '';
     document.getElementById('obra').textContent = p.obra || '';
@@ -279,6 +294,17 @@
       contaTexto.textContent = '';
       continhas.innerHTML = '';
     }
+  }
+
+  function mostrarMeditacao(p) {
+    var caixa = document.getElementById('meditacao');
+    if (!p.meditacao) { caixa.style.display = 'none'; return; }
+    caixa.style.display = 'block';
+    document.getElementById('medRotulo').textContent =
+      (p.meditacaoIa ? 'Meditação · ' : 'Meditação de Montfort · ') +
+      (p.meditacaoRotulo || '') + (p.meditacaoIa ? ' · criada por IA' : '');
+    document.getElementById('medTexto').textContent =
+      '\u201C' + p.meditacao + '\u201D';
   }
 
   // Exposto para teste local (simular mensagens sem TV/celular).

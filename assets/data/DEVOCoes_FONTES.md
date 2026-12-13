@@ -40,3 +40,22 @@ Estruturas conferidas em fonte antes de implementar — nenhuma oração inventa
   Trindade agradecendo os 24 anos da santa e pedindo a graça, 24 Glórias ao Pai
   (um por ano de vida) com a jaculatória "Santa Teresinha do Menino Jesus e da
   Sagrada Face, rogai por nós", encerramento com Pai-Nosso e Ave-Maria.
+
+
+## Rosário Meditado de Montfort (v1.5.0)
+
+Pontos de meditação conta a conta dos 15 mistérios tradicionais
+(Gozosos, Dolorosos, Gloriosos), do Credo e das contas iniciais,
+conferidos em fonte pública:
+https://salvemaria.com.br/rosario-meditado-de-s-luis-maria-grignion-de-monfort/
+("Rosário meditado de S. Luís Maria Grignion de Montfort", Salve Maria).
+Grafia levemente atualizada e pontuação uniformizada, sem alterar o
+sentido. Arquivo de dados: `montfort.json`.
+
+Mistérios Luminosos: o texto original de Montfort (1673–1716) NÃO os
+contém. São Jorge Preca propôs "mistérios de luz" em 1957 (lista um
+pouco diferente, reflexões breves por mistério) e São João Paulo II
+propôs os Luminosos em 2002 (Rosarium Virginis Mariae, n. 21), sem
+pontos conta a conta. Os pontos dos Luminosos no app foram criados
+por IA para o Santo Terço, no espírito de Montfort, e são marcados
+como "criada por IA" onde aparecem — nunca atribuídos ao santo.

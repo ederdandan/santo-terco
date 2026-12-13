@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../data/galeria.dart';
 import '../../data/repository.dart';
+import '../../data/models.dart' show Passo;
 import '../../engine/terco.dart';
 import '../../hardware/feedback.dart';
 import '../../main.dart' show aplicarWakeLock;
@@ -402,7 +403,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
+        if (Settings.instance.mostrarPinturas)
+          SizedBox(
           height: 300,
           child: PageView.builder(
             itemCount: imagens.isEmpty ? 1 : imagens.length,
@@ -478,6 +480,63 @@ class _PrayerScreenState extends State<PrayerScreen> {
   }
 
   /// Ave-Maria (tela 4): imagem no topo + contador + frase + texto.
+  /// Cartão dourado com o ponto de meditação da conta (Montfort).
+  /// Nos Luminosos, observação visível: criado por IA, não é de Montfort.
+  Widget _cartaoMeditacao(AppCores cores, Passo passo, {bool grande = false}) {
+    if (!Settings.instance.meditacaoMontfort) return const SizedBox.shrink();
+    final med = Repository.instance.meditacaoPara(passo, _controller.tipo);
+    if (med == null) return const SizedBox.shrink();
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(grande ? 24 : 16),
+      decoration: BoxDecoration(
+        color: cores.superficie,
+        border: Border.all(color: const Color(0xFFB8860B), width: 1.4),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: grande
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
+        children: [
+          Text(
+            med.ia
+                ? 'MEDITAÇÃO · ${med.rotulo.toUpperCase()} · CRIADA POR IA'
+                : 'MEDITAÇÃO DE MONTFORT · ${med.rotulo.toUpperCase()}',
+            textAlign: grande ? TextAlign.center : TextAlign.start,
+            style: const TextStyle(
+              fontFamily: 'Cinzel',
+              fontSize: 12,
+              letterSpacing: 1.8,
+              color: Color(0xFF7A5A06),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '“${med.texto}”',
+            textAlign: grande ? TextAlign.center : TextAlign.start,
+            style: TextStyle(
+              fontFamily: 'Cormorant Garamond',
+              fontSize: grande ? 30 : 21,
+              fontWeight: FontWeight.w600,
+              height: 1.25,
+              color: cores.texto,
+            ),
+          ),
+          if (med.ia) ...[
+            const SizedBox(height: 8),
+            Text(
+              'O texto original de Montfort não contém os Mistérios '
+              'Luminosos (2002); este ponto foi criado por IA para o app.',
+              textAlign: grande ? TextAlign.center : TextAlign.start,
+              style: TextStyle(fontSize: 12.5, color: cores.textoSecundario),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _conteudoAveMaria(AppCores cores, passo, misterio, oracao) {
     final repo = Repository.instance;
     final imagens = repo.imagensDe(misterio.id);
@@ -486,19 +545,22 @@ class _PrayerScreenState extends State<PrayerScreen> {
     final frase = misterio.frases.isEmpty
         ? ''
         : misterio.frases[idxImg % misterio.frases.length];
+    final comPintura = Settings.instance.mostrarPinturas;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ImagemMisterio(
-          imagem: img,
-          tituloObra: misterio.titulo,
-          indiceImagem: idxImg,
-          totalImagens: imagens.isEmpty ? 1 : imagens.length,
-          cores: cores,
-          altura: 250,
-          onTap: () => Navigator.pushNamed(context, '/imagem'),
-        ),
-        const SizedBox(height: 16),
+        if (comPintura) ...[
+          ImagemMisterio(
+            imagem: img,
+            tituloObra: misterio.titulo,
+            indiceImagem: idxImg,
+            totalImagens: imagens.isEmpty ? 1 : imagens.length,
+            cores: cores,
+            altura: 250,
+            onTap: () => Navigator.pushNamed(context, '/imagem'),
+          ),
+          const SizedBox(height: 16),
+        ],
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -552,6 +614,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
           cores: cores,
         ),
         const SizedBox(height: 12),
+        _cartaoMeditacao(cores, passo, grande: !comPintura),
+        if (Settings.instance.meditacaoMontfort) const SizedBox(height: 12),
         if (frase.isNotEmpty)
           Text(
             '“$frase” · ${misterio.referencia}',
@@ -588,6 +652,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
         : null;
     final minhas = GaleriaStore.instance.minhas;
     final mostrarMinha =
+        Settings.instance.mostrarPinturas &&
         Settings.instance.incluirMinhasImagens &&
         minhas.isNotEmpty &&
         passo.conta == 5;
@@ -608,7 +673,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
             ),
           ),
           const SizedBox(height: 16),
-        ] else if (imgDevocao != null) ...[
+        ] else if (imgDevocao != null && Settings.instance.mostrarPinturas) ...[
           ImagemMisterio(
             imagem: imgDevocao,
             tituloObra: nomeDevocao(c.tipo, c.grupo),
@@ -670,6 +735,14 @@ class _PrayerScreenState extends State<PrayerScreen> {
             style: Theme.of(context).textTheme.labelLarge,
           ),
           const SizedBox(height: 12),
+          _cartaoMeditacao(
+            cores,
+            passo,
+            grande: !Settings.instance.mostrarPinturas,
+          ),
+          if (Settings.instance.meditacaoMontfort &&
+              Repository.instance.meditacaoPara(passo, c.tipo) != null)
+            const SizedBox(height: 12),
           Text(texto, style: Theme.of(context).textTheme.bodyLarge),
           if (passo.conta > 0) ...[
             const SizedBox(height: 16),
@@ -835,6 +908,10 @@ class _PrayerScreenState extends State<PrayerScreen> {
           ),
         ),
         const SizedBox(height: 16),
+        _cartaoMeditacao(cores, passo, grande: true),
+        if (Settings.instance.meditacaoMontfort &&
+            Repository.instance.meditacaoPara(passo, c.tipo) != null)
+          const SizedBox(height: 16),
         if (texto.isNotEmpty) ...[
           Text(
             destaque,

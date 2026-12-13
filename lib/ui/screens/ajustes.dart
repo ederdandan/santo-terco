@@ -95,6 +95,38 @@ class _AjustesScreenState extends State<AjustesScreen> {
                 },
               ),
             ]),
+            _grupo(context, 'ROSÁRIO MEDITADO', [
+              SwitchListTile(
+                title: const Text('Meditação de Montfort'),
+                subtitle: const Text(
+                  'Um ponto de meditação em cada conta do terço',
+                ),
+                value: s.meditacaoMontfort,
+                onChanged: (v) => s.update(() => s.meditacaoMontfort = v),
+              ),
+              SwitchListTile(
+                title: const Text('Mostrar as pinturas'),
+                subtitle: const Text('Uma imagem para cada Ave-Maria'),
+                value: s.mostrarPinturas,
+                onChanged: (v) => s.update(() => s.mostrarPinturas = v),
+              ),
+              SwitchListTile(
+                title: const Text('Ler a meditação no modo guiado'),
+                subtitle: const Text(
+                  'A narração lê o ponto antes de cada conta',
+                ),
+                value: s.lerMeditacaoGuiado,
+                onChanged: (v) => s.update(() => s.lerMeditacaoGuiado = v),
+              ),
+              ListTile(
+                title: const Text('Sobre os textos de Montfort'),
+                subtitle: const Text(
+                  'Origem dos pontos e a observação dos Luminosos',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _sobreMontfort(context),
+              ),
+            ]),
             _grupo(context, 'TELEVISÃO', [
               ListTile(
                 title: const Text('Conectar à TV'),
@@ -354,4 +386,43 @@ class _AjustesScreenState extends State<AjustesScreen> {
     );
     if (v != null) s.update(() => s.tercoLivreN = v);
   }
+}
+
+
+Future<void> _sobreMontfort(BuildContext context) {
+  return showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Sobre os textos'),
+      content: const SingleChildScrollView(
+        child: Text(
+          'São Luís Maria Grignion de Montfort (1673–1716) deixou um '
+          'ponto de meditação para cada Pai-Nosso e cada Ave-Maria dos '
+          '15 mistérios tradicionais — Gozosos, Dolorosos e Gloriosos — '
+          'além do Credo e das contas iniciais. São esses os textos '
+          'mostrados no app, conferidos em fonte pública do Rosário '
+          'Meditado de Montfort.\n\n'
+          'Os Mistérios Luminosos não constam do texto original de '
+          'Montfort. São Jorge Preca (Malta, 1880–1962) propôs '
+          '"mistérios de luz" em 1957, com uma lista um pouco diferente '
+          'e reflexões breves por mistério. São João Paulo II propôs os '
+          'Mistérios Luminosos em 2002, na carta Rosarium Virginis '
+          'Mariae (n. 21), com uma meditação breve por mistério e a '
+          'recomendação de ler a passagem do Evangelho e fazer silêncio '
+          '— sem pontos conta a conta.\n\n'
+          'Por isso, os pontos conta a conta dos Luminosos mostrados '
+          'neste app foram criados por IA, no espírito e no estilo de '
+          'Montfort, a partir das passagens do Evangelho. Não são '
+          'textos de Montfort nem de nenhum papa ou santo, e vêm '
+          'marcados como "criada por IA" onde aparecem.',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: const Text('Entendi'),
+        ),
+      ],
+    ),
+  );
 }

@@ -158,8 +158,13 @@ void _ligarCallbacks() {
     if (c.modo == ModoOracao.guiado &&
         Settings.instance.narracao &&
         passo.oracaoId != 'livre') {
-      final texto =
+      var texto =
           Repository.instance.oracoes[passo.oracaoId]?.texto ?? '';
+      if (Settings.instance.lerMeditacaoGuiado &&
+          Settings.instance.meditacaoMontfort) {
+        final med = Repository.instance.meditacaoPara(passo, c.tipo);
+        if (med != null) texto = '${med.texto} $texto';
+      }
       if (texto.isNotEmpty) {
         await TtsService.instance
             .falar(texto, velocidade: Settings.instance.velocidadeNaracao);

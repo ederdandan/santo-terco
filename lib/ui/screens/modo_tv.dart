@@ -70,7 +70,11 @@ class _ModoTvViewState extends State<ModoTvView> {
     final misterio = passo.misterioId == null
         ? null
         : repo.misterioPorId(passo.misterioId!);
-    final imagem = c.imagemAtual();
+    final imagem =
+        Settings.instance.mostrarPinturas ? c.imagemAtual() : null;
+    final meditacao = Settings.instance.meditacaoMontfort
+        ? repo.meditacaoPara(passo, c.tipo)
+        : null;
     final oracao = repo.oracoes[passo.oracaoId];
     final ehAnuncio = passo.fase == 'dezena' &&
         passo.oracaoId == 'pai_nosso' &&
@@ -87,6 +91,8 @@ class _ModoTvViewState extends State<ModoTvView> {
               fit: StackFit.expand,
               children: [
                 _fundo(cores, imagem),
+                if (meditacao != null && !c.aguardandoTransicao)
+                  _meditacaoTv(meditacao, ehAnuncio),
                 _veu(),
                 if (c.aguardandoTransicao)
                   _centroTransicao(cores)
@@ -147,6 +153,50 @@ class _ModoTvViewState extends State<ModoTvView> {
             fit: BoxFit.contain,
             alignment: alinhamento,
             cacheWidth: 1600,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Ponto de meditação em letra grande sobre a pintura (ou sobre o
+  /// fundo bordô, sem pintura). Nos Luminosos, marca de criada por IA.
+  Widget _meditacaoTv(Meditacao med, bool anuncio) {
+    return Positioned(
+      left: 56,
+      right: 56,
+      top: anuncio ? null : 64,
+      bottom: anuncio ? 36 : null,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            med.ia
+                ? 'MEDITAÇÃO · ${med.rotulo.toUpperCase()} · CRIADA POR IA'
+                : 'MEDITAÇÃO DE MONTFORT · ${med.rotulo.toUpperCase()}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontFamily: 'Cinzel',
+              fontSize: 17,
+              letterSpacing: 2.6,
+              color: Color(0xFFD4AF37),
+              shadows: [Shadow(color: Colors.black, blurRadius: 10)],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '“${med.texto}”',
+            textAlign: TextAlign.center,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: 'Cormorant Garamond',
+              fontSize: 40,
+              fontWeight: FontWeight.w600,
+              height: 1.15,
+              color: Colors.white,
+              shadows: [Shadow(color: Colors.black, blurRadius: 14)],
+            ),
           ),
         ],
       ),
