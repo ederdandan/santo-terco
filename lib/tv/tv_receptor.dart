@@ -273,8 +273,19 @@ class TvReceptor extends ChangeNotifier {
     if (passo.misterioId != null && passo.conta > 0) {
       final lista = repo.imagensDe(passo.misterioId!);
       if (lista.length > 1) {
+        // Mesma chave da imagemAtual(): ids curtos (goz_1) no sorteio.
+        final misterioAtual = repo.misterioPorId(passo.misterioId!);
+        const curto = {
+          'gozosos': 'goz',
+          'dolorosos': 'dol',
+          'gloriosos': 'glo',
+          'luminosos': 'lum',
+        };
         final ordem =
             c.ordemImagens[passo.misterioId!] ??
+            (misterioAtual == null
+                ? null
+                : c.ordemImagens['${curto[misterioAtual.grupo]}_${misterioAtual.numero}']) ??
             List.generate(lista.length, (i) => i);
         final pos = posicaoImagem(passo.conta + 1, lista.length);
         if (pos < ordem.length) {
