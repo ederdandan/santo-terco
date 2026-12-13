@@ -95,6 +95,18 @@ class _AjustesScreenState extends State<AjustesScreen> {
                 },
               ),
             ]),
+            _grupo(context, 'TELEVISÃO', [
+              ListTile(
+                title: const Text('Conectar à TV'),
+                subtitle: const Text(
+                  'A TV apresenta a pintura e as contas; a tela do '
+                  'celular pode apagar. Na TV, abra '
+                  'ederdandan.github.io/santo-terco',
+                ),
+                trailing: const Icon(Icons.tv),
+                onTap: () => Navigator.pushNamed(context, '/conectar-tv'),
+              ),
+            ]),
             _grupo(context, 'IMAGENS', [
               ListTile(
                 title: const Text('Galeria de imagens'),

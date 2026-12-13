@@ -8,6 +8,7 @@ import '../../engine/terco.dart';
 import '../../hardware/feedback.dart';
 import '../../main.dart' show aplicarWakeLock;
 import '../../theme/theme.dart';
+import '../../tv/tv_receptor.dart';
 import '../widgets/common.dart';
 import 'modo_tv.dart';
 
@@ -109,7 +110,50 @@ class _PrayerScreenState extends State<PrayerScreen> {
     } catch (_) {}
   }
 
+  /// Folha da TV: conectar ao receptor (tela do celular pode apagar)
+  /// ou apresentar neste celular para espelhar (Modo TV v1.3.0).
+  Future<void> _opcoesTv() async {
+    final escolha = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.cast_connected),
+              title: Text(
+                TvReceptor.instance.conectado
+                    ? 'TV conectada · código ${TvReceptor.instance.codigo}'
+                    : 'Conectar à TV',
+              ),
+              subtitle: const Text(
+                'A TV apresenta sozinha; a tela do celular pode apagar',
+              ),
+              onTap: () => Navigator.pop(ctx, 'receptor'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.tv),
+              title: const Text('Apresentar neste celular'),
+              subtitle: const Text(
+                'Tela cheia horizontal para espelhar na TV',
+              ),
+              onTap: () => Navigator.pop(ctx, 'espelhar'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (escolha == 'receptor') {
+      await Navigator.pushNamed(context, '/conectar-tv');
+      if (mounted) setState(() {});
+    } else if (escolha == 'espelhar') {
+      await _entrarModoTv();
+    }
+  }
+
   void _irConclusao() {
+    TvReceptor.instance.enviarConclusao();
     if (_controller.tv) {
       _controller.tv = false;
       _restaurarOrientacao();
@@ -327,9 +371,11 @@ class _PrayerScreenState extends State<PrayerScreen> {
           ),
         ),
         IconButton(
-          icon: const Icon(Icons.tv),
-          onPressed: _entrarModoTv,
-          tooltip: 'Modo TV',
+          icon: Icon(
+            TvReceptor.instance.conectado ? Icons.cast_connected : Icons.tv,
+          ),
+          onPressed: _opcoesTv,
+          tooltip: 'Televisão',
         ),
         BadgeModo(
           texto: nomeModo(c.modo),
