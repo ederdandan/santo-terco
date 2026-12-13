@@ -211,7 +211,7 @@ class _AjustesScreenState extends State<AjustesScreen> {
             ]),
             const SizedBox(height: 16),
             Text(
-              'Santo Terço v1.2.1 · 100% offline, sem conta e sem internet.\n'
+              'Santo Terço v1.3.0 · 100% offline, sem conta e sem internet.\n'
               'Imagens: pinturas em domínio público (Wikimedia Commons).\n'
               'Em aparelhos Xiaomi e alguns Samsung, a economia de bateria pode interromper o terço com a tela apagada — peça a isenção acima.',
               style: Theme.of(context).textTheme.bodySmall,

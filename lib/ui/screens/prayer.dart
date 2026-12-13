@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../data/galeria.dart';
 import '../../data/repository.dart';
 import '../../engine/terco.dart';
@@ -8,6 +9,7 @@ import '../../hardware/feedback.dart';
 import '../../main.dart' show aplicarWakeLock;
 import '../../theme/theme.dart';
 import '../widgets/common.dart';
+import 'modo_tv.dart';
 
 /// Tela do terço: cobre Abertura, Anúncio do mistério, Ave-Maria,
 /// Encerramento, Divina Misericórdia, Terço Livre, Modo bolso e Modo guiado.
@@ -34,6 +36,10 @@ class _PrayerScreenState extends State<PrayerScreen> {
 
   @override
   void dispose() {
+    if (_controller.tv) {
+      _controller.tv = false;
+      _restaurarOrientacao();
+    }
     _ticker?.cancel();
     _controller.removeListener(_onChange);
     super.dispose();
@@ -63,14 +69,51 @@ class _PrayerScreenState extends State<PrayerScreen> {
         (MediaQuery.sizeOf(context).width *
                 MediaQuery.devicePixelRatioOf(context))
             .round()
-            .clamp(600, 1200);
+            .clamp(600, _controller.tv ? 1600 : 1200);
     precacheImage(
       ResizeImage(AssetImage('assets/${proxima.arquivo}'), width: largura),
       context,
     );
   }
 
+  /// Modo TV: horizontal, tela cheia imersiva, tela acesa. Ao sair,
+  /// volta para vertical e restaura as barras do sistema — sempre.
+  Future<void> _entrarModoTv() async {
+    setState(() => _controller.tv = true);
+    try {
+      await SystemChrome.setPreferredOrientations([
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]);
+      await SystemChrome.setEnabledSystemUIMode(
+        SystemUiMode.immersiveSticky,
+      );
+    } catch (_) {}
+    await aplicarWakeLock();
+  }
+
+  Future<void> _sairModoTv() async {
+    if (!_controller.tv) return;
+    setState(() => _controller.tv = false);
+    await _restaurarOrientacao();
+    await aplicarWakeLock();
+  }
+
+  Future<void> _restaurarOrientacao() async {
+    try {
+      await SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.portraitDown,
+      ]);
+      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    } catch (_) {}
+  }
+
   void _irConclusao() {
+    if (_controller.tv) {
+      _controller.tv = false;
+      _restaurarOrientacao();
+    }
     FeedbackService.instance.tocarSinoTriplo();
     VolumeCanal.setAtivo(false);
     aplicarWakeLock();
@@ -185,6 +228,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
         ),
       );
     }
+    if (c.tv) return ModoTvView(onSair: _sairModoTv);
     if (c.bolso) return _buildBolso(cores);
     final passo = c.passoAtual;
     final repo = Repository.instance;
@@ -282,7 +326,11 @@ class _PrayerScreenState extends State<PrayerScreen> {
             style: Theme.of(context).textTheme.labelLarge,
           ),
         ),
-        const SizedBox(width: 8),
+        IconButton(
+          icon: const Icon(Icons.tv),
+          onPressed: _entrarModoTv,
+          tooltip: 'Modo TV',
+        ),
         BadgeModo(
           texto: nomeModo(c.modo),
           cores: cores,

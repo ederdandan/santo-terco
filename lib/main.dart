@@ -387,7 +387,8 @@ class _BootstrapScreenState extends State<BootstrapScreen> {
 Future<void> aplicarWakeLock() async {
   final c = TercoController.instance;
   final manter = c.ativo &&
-      (c.modo == ModoOracao.toque ||
+      (c.tv ||
+          c.modo == ModoOracao.toque ||
           (c.modo == ModoOracao.guiado && !c.bolso));
   try {
     if (manter) {

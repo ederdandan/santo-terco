@@ -1327,6 +1327,7 @@ class TercoController extends ChangeNotifier {
   DateTime inicio = DateTime.now();
   bool ativo = false;
   bool bolso = false;
+  bool tv = false; // Modo TV: apresentação horizontal em tela cheia
   bool pausado = false; // modo guiado
   /// Pausa natural entre terços do Rosário completo: ao fim de um conjunto,
   /// o app espera o próximo avanço (Volume+/toque) em vez de seguir direto.
@@ -1416,6 +1417,7 @@ class TercoController extends ChangeNotifier {
     inicio = DateTime.now();
     ativo = true;
     bolso = false;
+    tv = false;
     pausado = false;
     _inicioPasso = DateTime.now();
     await _salvarProgresso();
@@ -1536,6 +1538,8 @@ class TercoController extends ChangeNotifier {
   Future<void> concluir() async {
     _timerGuiado?.cancel();
     ativo = false;
+    tv = false;
+    bolso = false;
     final devocao = nomeDevocao(tipo, grupo);
     await Settings.instance.registrarConclusao(
       inicio: inicio,
@@ -1552,6 +1556,8 @@ class TercoController extends ChangeNotifier {
   Future<void> encerrarSemConcluir() async {
     _timerGuiado?.cancel();
     ativo = false;
+    tv = false;
+    bolso = false;
     aguardandoTransicao = false;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('progresso');
@@ -1561,6 +1567,8 @@ class TercoController extends ChangeNotifier {
   Future<void> sairESalvar() async {
     _timerGuiado?.cancel();
     ativo = false;
+    tv = false;
+    bolso = false;
     await _salvarProgresso();
     notifyListeners();
   }
