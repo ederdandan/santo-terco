@@ -13,12 +13,16 @@ class AjustesScreen extends StatefulWidget {
 
 class _AjustesScreenState extends State<AjustesScreen> {
   bool _bateriaIsenta = false;
+  String? _versao;
 
   @override
   void initState() {
     super.initState();
     VolumeCanal.bateriaIsenta().then((v) {
       if (mounted) setState(() => _bateriaIsenta = v);
+    });
+    VolumeCanal.versaoApp().then((v) {
+      if (mounted) setState(() => _versao = v);
     });
   }
 
@@ -255,7 +259,9 @@ class _AjustesScreenState extends State<AjustesScreen> {
             ]),
             const SizedBox(height: 16),
             Text(
-              'Santo Terço v1.3.0 · 100% offline, sem conta e sem internet.\n'
+              '${_versao == null ? 'Santo Terço' : 'Santo Terço v$_versao'} · '
+              'Reze 100% offline, sem conta. A internet só é usada se você '
+              'conectar à TV.\n'
               'Imagens: pinturas em domínio público (Wikimedia Commons).\n'
               'Em aparelhos Xiaomi e alguns Samsung, a economia de bateria pode interromper o terço com a tela apagada — peça a isenção acima.',
               style: Theme.of(context).textTheme.bodySmall,

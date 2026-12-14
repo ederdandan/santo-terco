@@ -110,6 +110,18 @@ class VolumeCanal {
     });
   }
 
+  /// Versão do pacote instalado (versionName), lida do Android.
+  /// Null se a leitura falhar — a UI mostra só "Santo Terço", sem número.
+  static Future<String?> versaoApp() async {
+    try {
+      final r = await _canal.invokeMethod<String>('versaoApp');
+      final v = r?.trim();
+      return (v == null || v.isEmpty) ? null : v;
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<bool> bateriaIsenta() async {
     try {
       final r = await _canal.invokeMethod<bool>('bateriaIsenta');

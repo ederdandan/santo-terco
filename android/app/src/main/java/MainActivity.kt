@@ -38,6 +38,25 @@ class MainActivity : AudioServiceActivity() {
                     tercoAtivo = call.argument<Boolean>("ativo") ?: false
                     result.success(null)
                 }
+                "versaoApp" -> {
+                    // Versão real do pacote instalado (versionName do
+                    // pubspec/APK), para os Ajustes nunca mostrarem número
+                    // fixo desatualizado (bug v1.5.0 mostrando v1.3.0).
+                    val v = try {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            packageManager.getPackageInfo(
+                                packageName,
+                                android.content.pm.PackageManager.PackageInfoFlags.of(0)
+                            ).versionName
+                        } else {
+                            @Suppress("DEPRECATION")
+                            packageManager.getPackageInfo(packageName, 0).versionName
+                        }
+                    } catch (_: Exception) {
+                        null
+                    }
+                    result.success(v)
+                }
                 "bateriaIsenta" -> {
                     val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
                     result.success(pm.isIgnoringBatteryOptimizations(packageName))
