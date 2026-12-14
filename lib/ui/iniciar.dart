@@ -12,13 +12,28 @@ import 'widgets/common.dart';
 /// bateria (sem ela, POCO/Xiaomi mata o serviço com a tela apagada e as
 /// teclas param de chegar).
 Future<void> prepararTelaApagada(BuildContext context, ModoOracao modo) async {
-  try {
-    final status = await Permission.notification.status;
-    if (status.isDenied) {
-      await Permission.notification.request();
-    }
-  } catch (_) {}
-  if (modo != ModoOracao.volume) return;
+  final settings = Settings.instance;
+  // Permissão de notificação: pedir só na primeira oração. Quem recusar
+  // pode ativar depois nos Ajustes; não repetir o pedido a cada início.
+  if (!settings.notificacaoPedida) {
+    try {
+      final status = await Permission.notification.status;
+      if (status.isDenied) {
+        await settings.update(() => settings.notificacaoPedida = true);
+        await Permission.notification.request();
+      } else if (status.isGranted) {
+        await settings.update(() => settings.notificacaoPedida = true);
+      }
+    } catch (_) {}
+  }
+  // Alerta de isenção de bateria: só na primeira oração que a pessoa
+  // começa (e só no modo volume, que é quem precisa dele), tenha ela
+  // aceitado ou recusado. Depois, só pelos Ajustes.
+  final primeiraOracao = !settings.alertaBateriaMostrado;
+  if (primeiraOracao) {
+    await settings.update(() => settings.alertaBateriaMostrado = true);
+  }
+  if (!primeiraOracao || modo != ModoOracao.volume) return;
   try {
     if (await VolumeCanal.bateriaIsenta()) return;
   } catch (_) {
@@ -35,7 +50,8 @@ Future<void> prepararTelaApagada(BuildContext context, ModoOracao modo) async {
         'Santo Terço rodando em segundo plano. Sem essa permissão, '
         'o celular (principalmente Xiaomi/POCO) encerra o app e o '
         'volume para de funcionar.\n\n'
-        'Na próxima tela, toque em "Permitir".',
+        'Na próxima tela, toque em "Permitir". Se preferir depois, '
+        'dá para ativar nos Ajustes, em "Rezar com a tela apagada".',
       ),
       actions: [
         TextButton(

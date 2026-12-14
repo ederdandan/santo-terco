@@ -1132,6 +1132,8 @@ class Settings extends ChangeNotifier {
   bool meditacaoMontfort = true; // ponto de meditação em cada conta
   bool mostrarPinturas = true; // pinturas durante a oração
   bool lerMeditacaoGuiado = false; // narração lê o ponto antes da conta
+  bool alertaBateriaMostrado = false; // alerta de isenção: só na 1ª oração
+  bool notificacaoPedida = false; // permissão de notificação: pedir 1 vez
   int tercoLivreN = 50;
   List<String> favoritas = ['misericordia', 'sao_miguel', 'sao_jose'];
   Map<String, int> modosPorDevocao = {}; // id da devoção -> ModoOracao.index
@@ -1157,6 +1159,8 @@ class Settings extends ChangeNotifier {
     meditacaoMontfort = p.getBool('meditacaoMontfort') ?? true;
     mostrarPinturas = p.getBool('mostrarPinturas') ?? true;
     lerMeditacaoGuiado = p.getBool('lerMeditacaoGuiado') ?? false;
+    alertaBateriaMostrado = p.getBool('alertaBateriaMostrado') ?? false;
+    notificacaoPedida = p.getBool('notificacaoPedida') ?? false;
     tercoLivreN = p.getInt('tercoLivreN') ?? 50;
     favoritas =
         p.getStringList('favoritas') ??
@@ -1198,6 +1202,8 @@ class Settings extends ChangeNotifier {
     await p.setBool('meditacaoMontfort', meditacaoMontfort);
     await p.setBool('mostrarPinturas', mostrarPinturas);
     await p.setBool('lerMeditacaoGuiado', lerMeditacaoGuiado);
+    await p.setBool('alertaBateriaMostrado', alertaBateriaMostrado);
+    await p.setBool('notificacaoPedida', notificacaoPedida);
     await p.setInt('tercoLivreN', tercoLivreN);
     await p.setStringList('favoritas', favoritas);
     await p.setString('modosPorDevocao', jsonEncode(modosPorDevocao));
