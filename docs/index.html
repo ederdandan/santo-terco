@@ -51,6 +51,60 @@
   #meditacao .rotulo{font-size:24px;letter-spacing:.26em;color:#D4AF37;text-transform:uppercase;
     text-shadow:0 2px 12px #000;margin-bottom:10px}
   #meditacao .texto{font-size:54px;line-height:1.15;text-shadow:0 4px 18px #000}
+  /* Início e configuração (rezar pelo site) */
+  .painel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    text-align:center;width:94%;max-width:1500px}
+  .painel h1{font-size:72px;font-weight:normal;margin:0 0 10px;letter-spacing:.04em}
+  .painel .sub{font-size:30px;color:#F3E9D2;margin:0 0 40px}
+  .opcoes{display:flex;justify-content:center;gap:36px;flex-wrap:wrap}
+  .opcao{background:rgba(255,253,247,.06);border:3px solid rgba(212,175,55,.45);
+    color:#FFFDF7;border-radius:24px;padding:38px 44px;width:520px;max-width:88vw;
+    font-family:Georgia,serif;cursor:pointer;text-align:center}
+  .opcao .icone{font-size:64px;color:#D4AF37;line-height:1}
+  .opcao h2{font-size:42px;font-weight:normal;margin:16px 0 10px}
+  .opcao p{font-size:25px;color:#F3E9D2;line-height:1.45;margin:0}
+  .foco{border-color:#D4AF37 !important;background:rgba(212,175,55,.16) !important;
+    box-shadow:0 0 0 4px rgba(212,175,55,.35)}
+  .linhaCfg{margin:22px 0}
+  .rotuloCfg{font-size:24px;letter-spacing:.26em;color:#D4AF37;
+    text-transform:uppercase;margin-bottom:12px}
+  .chips{display:flex;justify-content:center;gap:16px;flex-wrap:wrap}
+  .chip{background:rgba(255,253,247,.06);border:3px solid rgba(212,175,55,.4);
+    color:#FFFDF7;border-radius:999px;padding:16px 34px;font-size:28px;
+    font-family:Georgia,serif;cursor:pointer}
+  .chip.sel{background:#6B1D2F;border-color:#D4AF37}
+  #cfgModoDesc{font-size:26px;color:#F3E9D2;max-width:1050px;margin:14px auto 0;line-height:1.45}
+  #cfgNotaIa{font-size:23px;color:#E8DCC0;max-width:1050px;margin:16px auto 0;line-height:1.45}
+  .btnGrande{background:#6B1D2F;border:3px solid #D4AF37;color:#FFFDF7;
+    border-radius:18px;padding:22px 64px;font-size:36px;font-family:Georgia,serif;
+    cursor:pointer;margin:8px}
+  .btnGhost{background:transparent;border:3px solid rgba(212,175,55,.5);
+    color:#F3E9D2;border-radius:18px;padding:22px 44px;font-size:30px;
+    font-family:Georgia,serif;cursor:pointer;margin:8px}
+  #dica{position:absolute;left:0;right:0;bottom:14px;text-align:center;
+    font-size:22px;color:rgba(255,253,247,.85);text-shadow:0 2px 8px #000;
+    display:none;pointer-events:none}
+  #barraConta{position:absolute;left:56px;right:56px;bottom:52px;height:8px;
+    border-radius:4px;background:rgba(255,255,255,.25);display:none}
+  #barraContaPreenchida{height:100%;width:0;border-radius:4px;background:#D4AF37}
+  #pausado{position:absolute;top:40px;right:56px;font-size:30px;color:#D4AF37;
+    letter-spacing:.2em;text-transform:uppercase;text-shadow:0 2px 10px #000;
+    display:none}
+  #btnSairOracao{position:absolute;top:26px;left:36px;width:64px;height:64px;
+    border-radius:50%;border:2px solid rgba(212,175,55,.6);
+    background:rgba(0,0,0,.35);color:#FFFDF7;font-size:32px;cursor:pointer}
+  @media (max-width:900px){
+    .painel h1{font-size:44px}.painel .sub{font-size:21px}
+    .opcao{padding:24px}.opcao h2{font-size:30px}.opcao p{font-size:19px}
+    .chip{font-size:20px;padding:12px 22px}
+    .btnGrande{font-size:26px;padding:16px 40px}
+    .btnGhost{font-size:22px;padding:16px 30px}
+    #titulo{font-size:40px}#meditacao .texto{font-size:34px}
+    .centro .grande{font-size:52px}.centro .detalhe{font-size:22px}
+    #codigo{font-size:64px}#qr img,#qr canvas,#qr table{width:200px;height:200px}
+    #parear h1{font-size:40px}#parear .sub{font-size:20px}
+    #rodape{padding:0 24px 56px 24px}#contaTexto{font-size:24px}
+  }
 </style>
 </head>
 <body>
@@ -58,7 +112,59 @@
 <div id="foto"></div>
 <div id="veu"></div>
 
-<div id="parear" class="tela ativa">
+<div id="inicio" class="tela ativa">
+  <div class="painel">
+    <h1>Santo Terço</h1>
+    <p class="sub" id="hojeTexto">Hoje</p>
+    <div class="opcoes">
+      <button class="opcao" id="btnRezar">
+        <div class="icone">✝</div>
+        <h2>Rezar pelo site</h2>
+        <p>Com o terço na mão, acompanhando as pinturas e as meditações.
+          Sem celular, sem parear.</p>
+      </button>
+      <button class="opcao" id="btnParear">
+        <div class="icone">▦</div>
+        <h2>Conectar com o app</h2>
+        <p>Pareie o celular pelo QR code ou código e comande no volume,
+          com a tela do celular apagada.</p>
+      </button>
+    </div>
+    <p class="sub" style="margin-top:38px;font-size:24px">
+      Use as setas e o OK do controle, ou toque/clique.</p>
+  </div>
+</div>
+
+<div id="config" class="tela">
+  <div class="painel">
+    <h1 style="font-size:54px">Rezar pelo site</h1>
+    <div class="linhaCfg">
+      <div class="rotuloCfg">Mistérios</div>
+      <div class="chips" id="cfgGrupos"></div>
+    </div>
+    <div class="linhaCfg">
+      <div class="rotuloCfg">Como as imagens passam</div>
+      <div class="chips" id="cfgModos"></div>
+      <p id="cfgModoDesc"></p>
+    </div>
+    <div class="linhaCfg" id="cfgRitmoLinha">
+      <div class="rotuloCfg">Ritmo por Ave-Maria</div>
+      <div class="chips" id="cfgRitmos"></div>
+    </div>
+    <div class="linhaCfg">
+      <div class="chips" id="cfgToggles"></div>
+      <p id="cfgNotaIa">Nos Mistérios Luminosos, os pontos de meditação
+        foram criados por IA para o Santo Terço: o texto original de
+        Montfort não os contém, pois foram propostos em 2002.</p>
+    </div>
+    <div>
+      <button class="btnGrande" id="btnComecar">Começar a rezar</button>
+      <button class="btnGhost" id="btnVoltarInicio">Voltar</button>
+    </div>
+  </div>
+</div>
+
+<div id="parear" class="tela">
   <div class="caixa">
     <h1>Santo Terço na TV</h1>
     <p class="sub">No celular, abra o Santo Terço, comece a rezar e toque em
@@ -96,9 +202,14 @@
       <div id="continhas"></div>
     </div>
   </div>
+  <button id="btnSairOracao" title="Sair">✕</button>
+  <div id="pausado">Pausado</div>
+  <div id="barraConta"><div id="barraContaPreenchida"></div></div>
+  <div id="dica"></div>
 </div>
 
 <script src="qrcode.js"></script>
+<script src="dados.js"></script>
 <script>
 (function () {
   'use strict';
@@ -186,6 +297,7 @@
   }, 20000);
 
   function mostrarParear(status) {
+    if (window.__siteAtivo) return; /* rezando pelo site */
     document.getElementById('parear').className = 'tela ativa';
     document.getElementById('apresentacao').className = 'tela';
     document.getElementById('foto').className = '';
@@ -194,6 +306,7 @@
   }
 
   function mostrarConectado() {
+    if (window.__siteAtivo) return; /* rezando pelo site */
     if (ultimoEstado) { mostrarEstado(ultimoEstado); return; }
     document.getElementById('parear').className = 'tela';
     document.getElementById('apresentacao').className = 'tela ativa';
@@ -238,6 +351,7 @@
   }
 
   function mostrarEstado(p) {
+    if (window.__siteAtivo) return; /* rezando pelo site */
     document.getElementById('parear').className = 'tela';
     document.getElementById('apresentacao').className = 'tela ativa';
     mostrarFoto(p.imagem || '');
@@ -313,5 +427,6 @@
   conectar();
 })();
 </script>
+<script src="rezar.js"></script>
 </body>
 </html>
