@@ -33,22 +33,27 @@
     return new Date(ano, mes - 1, dia);
   }
   function dia(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
+  /* Batismo do Senhor: domingo após 6/1; 6/1 em domingo -> segunda 7/1. */
+  function batismoDoSenhor(ano) {
+    if (new Date(ano, 0, 6).getDay() === 0) return new Date(ano, 0, 7);
+    var d = new Date(ano, 0, 7);
+    while (d.getDay() !== 0) d.setDate(d.getDate() + 1);
+    return d;
+  }
   function entre(d, ini, fim) { var x = dia(d); return x >= dia(ini) && x <= dia(fim); }
   function tempoLiturgico(data) {
     var ano = data.getFullYear(), p = pascoa(ano);
     var cinzas = new Date(p); cinzas.setDate(cinzas.getDate() - 46);
     var sabSanto = new Date(p); sabSanto.setDate(sabSanto.getDate() - 1);
     if (entre(data, cinzas, sabSanto)) return 'quaresma';
-    var dom = new Date(ano, 11, 25);
+    /* 4º domingo do Advento: domingo anterior ao Natal (procurar de
+       24/12 para trás; de 25/12, Natal em domingo comia a 1ª semana). */
+    var dom = new Date(ano, 11, 24);
     while (dom.getDay() !== 0) dom.setDate(dom.getDate() - 1);
     var adv = new Date(dom); adv.setDate(adv.getDate() - 21);
     if (entre(data, adv, new Date(ano, 11, 24))) return 'advento';
-    var bat = new Date(ano, 0, 7);
-    while (bat.getDay() !== 0) bat.setDate(bat.getDate() + 1);
-    if (entre(data, new Date(ano, 0, 1), bat)) return 'natal';
-    var bat2 = new Date(ano + 1, 0, 7);
-    while (bat2.getDay() !== 0) bat2.setDate(bat2.getDate() + 1);
-    if (entre(data, new Date(ano, 11, 25), bat2)) return 'natal';
+    if (entre(data, new Date(ano, 0, 1), batismoDoSenhor(ano))) return 'natal';
+    if (entre(data, new Date(ano, 11, 25), batismoDoSenhor(ano + 1))) return 'natal';
     return 'comum';
   }
   function grupoDoDia(data) {

@@ -1,8 +1,9 @@
 /// Calendário litúrgico offline.
 /// Páscoa pelo algoritmo de Computus (Meeus/Jones/Butcher).
 /// Quaresma: Quarta-feira de Cinzas (Páscoa − 46 dias) até o Sábado Santo.
-/// Advento: do 4º domingo antes do Natal até 24/12.
-/// Natal: de 25/12 até o Batismo do Senhor (domingo após 6/1).
+/// Advento: do 1º domingo (4 domingos antes do Natal) até 24/12.
+/// Natal: de 25/12 até o Batismo do Senhor (domingo após 6/1; se 6/1
+/// cai em domingo, o Batismo é na segunda-feira 7/1).
 DateTime pascoa(int ano) {
   final a = ano % 19;
   final b = ano ~/ 100;
@@ -57,33 +58,40 @@ TempoLiturgico tempoLiturgico(DateTime data) {
   // pela definição da spec (até o Sábado Santo). Mantido assim.
   final pascoaFim = pascoaAno.add(const Duration(days: 49)); // Pentecostes
   if (_entre(data, pascoaAno, pascoaFim)) return TempoLiturgico.pascoa;
-  // Advento: 4º domingo antes do Natal (25/12).
-  final natal = DateTime(ano, 12, 25);
-  var dom = natal;
-  while (dom.weekday != DateTime.sunday) {
-    dom = dom.subtract(const Duration(days: 1));
+  // Advento: o 4º domingo é o domingo anterior ao Natal — procurar a
+  // partir de 24/12 para trás. (A partir de 25/12, quando o Natal cai
+  // em domingo ele mesmo era tomado como 4º do Advento e a primeira
+  // semana sumia: em 2033 o Advento começa 27/11, não 4/12.)
+  var quartoDomingo = DateTime(ano, 12, 24);
+  while (quartoDomingo.weekday != DateTime.sunday) {
+    quartoDomingo = quartoDomingo.subtract(const Duration(days: 1));
   }
-  final inicioAdvento = dom.subtract(const Duration(days: 21));
+  final inicioAdvento = quartoDomingo.subtract(const Duration(days: 21));
   if (_entre(data, inicioAdvento, DateTime(ano, 12, 24))) {
     return TempoLiturgico.advento;
   }
-  // Natal: 25/12 até o Batismo do Senhor (domingo após 6/1).
-  var batismo = DateTime(ano + 1, 1, 7);
-  while (batismo.weekday != DateTime.sunday) {
-    batismo = batismo.add(const Duration(days: 1));
-  }
-  if (_entre(data, DateTime(ano, 12, 25), batismo)) {
+  // Natal: 25/12 até o Batismo do Senhor do ano seguinte.
+  if (_entre(data, DateTime(ano, 12, 25), batismoDoSenhor(ano + 1))) {
     return TempoLiturgico.natal;
   }
   // Janeiro até o Batismo do Senhor do ano corrente.
-  var batismoAno = DateTime(ano, 1, 7);
-  while (batismoAno.weekday != DateTime.sunday) {
-    batismoAno = batismoAno.add(const Duration(days: 1));
-  }
-  if (_entre(data, DateTime(ano, 1, 1), batismoAno)) {
+  if (_entre(data, DateTime(ano, 1, 1), batismoDoSenhor(ano))) {
     return TempoLiturgico.natal;
   }
   return TempoLiturgico.comum;
+}
+
+/// Batismo do Senhor: domingo após a Epifania (6/1). Se 6/1 cai em
+/// domingo, a festa passa para a segunda-feira 7/1 (ex.: 2030) — não
+/// para o domingo seguinte.
+DateTime batismoDoSenhor(int ano) {
+  final epifania = DateTime(ano, 1, 6);
+  if (epifania.weekday == DateTime.sunday) return DateTime(ano, 1, 7);
+  var d = DateTime(ano, 1, 7);
+  while (d.weekday != DateTime.sunday) {
+    d = d.add(const Duration(days: 1));
+  }
+  return d;
 }
 
 /// Mistérios do dia conforme Rosarium Virginis Mariae n. 38.

@@ -152,11 +152,61 @@ class _HistoricoScreenState extends State<HistoricoScreen> {
                 leading: Icon(Icons.check_circle, color: cores.dourado),
                 title: Text(h.devocao),
                 subtitle: Text(
-                  '${h.data.day}/${h.data.month}/${h.data.year} · ${h.duracaoSegundos ~/ 60} min ${h.duracaoSegundos % 60} s',
+                  h.manual
+                      ? '${h.data.day}/${h.data.month}/${h.data.year} · fora do app'
+                            '${h.tercos > 1 ? ' · vale ${h.tercos} terços' : ''}'
+                      : '${h.data.day}/${h.data.month}/${h.data.year} · ${h.duracaoSegundos ~/ 60} min ${h.duracaoSegundos % 60} s',
                 ),
+                // Marcação manual dá para apagar (marcou errado).
+                trailing: h.manual
+                    ? IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: 'Apagar marcação',
+                        onPressed: () => _apagarManual(h),
+                      )
+                    : null,
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  Future<void> _apagarManual(HistoricoItem h) async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Apagar marcação?'),
+        content: Text(
+          '"${h.devocao}" de ${h.data.day}/${h.data.month}/${h.data.year} '
+          '(fora do app) sai do histórico e da sequência.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Apagar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmar != true || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    await Settings.instance.removerHistoricoItem(h);
+    if (mounted) setState(() {});
+    messenger.showSnackBar(
+      SnackBar(
+        content: const Text('Marcação apagada.'),
+        action: SnackBarAction(
+          label: 'Desfazer',
+          onPressed: () async {
+            await Settings.instance.restaurarHistoricoItem(h);
+            if (mounted) setState(() {});
+          },
+        ),
       ),
     );
   }

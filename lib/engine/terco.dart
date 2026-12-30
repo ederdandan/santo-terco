@@ -1091,25 +1091,30 @@ DevocaoInfo? devocaoPorId(String id) {
 class HistoricoItem {
   final DateTime data;
   final String devocao;
-  final int duracaoSegundos;
+  final int duracaoSegundos; // 0 quando manual (sem duração inventada)
   final int tercos; // Rosário completo vale 3 ou 4
+  final bool manual; // marcado à mão: rezou fora do app (v1.5.3)
   HistoricoItem({
     required this.data,
     required this.devocao,
     required this.duracaoSegundos,
     this.tercos = 1,
+    this.manual = false,
   });
   Map<String, dynamic> toJson() => {
     'data': data.toIso8601String(),
     'devocao': devocao,
     'duracaoSegundos': duracaoSegundos,
     'tercos': tercos,
+    'manual': manual,
   };
   factory HistoricoItem.fromJson(Map<String, dynamic> j) => HistoricoItem(
     data: DateTime.parse(j['data'] as String),
     devocao: j['devocao'] as String,
-    duracaoSegundos: (j['duracaoSegundos'] as num).toInt(),
+    duracaoSegundos: (j['duracaoSegundos'] as num?)?.toInt() ?? 0,
     tercos: (j['tercos'] as num?)?.toInt() ?? 1,
+    // JSON antigo (antes da v1.5.3) não tem o campo: não é manual.
+    manual: j['manual'] as bool? ?? false,
   );
 }
 
@@ -1297,6 +1302,71 @@ class Settings extends ChangeNotifier {
       ),
     );
     final chave = _chaveDia(inicio);
+    if (!diasRezados.contains(chave)) diasRezados.add(chave);
+    notifyListeners();
+    await _save();
+  }
+
+  /// Já existe marcação manual desta devoção neste dia? (aviso de
+  /// duplicada antes de marcar de novo)
+  bool jaMarcouManual({required String devocao, required DateTime dia}) {
+    return historico.any(
+      (h) =>
+          h.manual &&
+          h.devocao == devocao &&
+          h.data.year == dia.year &&
+          h.data.month == dia.month &&
+          h.data.day == dia.day,
+    );
+  }
+
+  /// Marca que rezou fora do app (v1.5.3): entra no histórico, conta
+  /// para a sequência e para o total igual a uma conclusão pelo app,
+  /// sem duração inventada. [dia] é hoje ou ontem.
+  Future<HistoricoItem> registrarManual({
+    required String devocao,
+    required DateTime dia,
+    int tercos = 1,
+  }) async {
+    final agora = DateTime.now();
+    final ehHoje =
+        dia.year == agora.year && dia.month == agora.month && dia.day == agora.day;
+    final item = HistoricoItem(
+      // Hoje: hora real da marcação. Ontem: meio-dia (sem inventar hora
+      // e longe da virada do dia).
+      data: ehHoje ? agora : DateTime(dia.year, dia.month, dia.day, 12),
+      devocao: devocao,
+      duracaoSegundos: 0,
+      tercos: tercos,
+      manual: true,
+    );
+    historico.add(item);
+    final chave = _chaveDia(item.data);
+    if (!diasRezados.contains(chave)) diasRezados.add(chave);
+    notifyListeners();
+    await _save();
+    return item;
+  }
+
+  /// Apaga um lançamento do histórico (desfazer marcação manual).
+  /// O dia só sai da sequência se nenhum outro lançamento restar nele.
+  Future<void> removerHistoricoItem(HistoricoItem item) async {
+    historico.remove(item);
+    final restaNoDia = historico.any(
+      (h) =>
+          h.data.year == item.data.year &&
+          h.data.month == item.data.month &&
+          h.data.day == item.data.day,
+    );
+    if (!restaNoDia) diasRezados.remove(_chaveDia(item.data));
+    notifyListeners();
+    await _save();
+  }
+
+  /// Recoloca um lançamento apagado (desfazer do apagar no Histórico).
+  Future<void> restaurarHistoricoItem(HistoricoItem item) async {
+    historico.add(item);
+    final chave = _chaveDia(item.data);
     if (!diasRezados.contains(chave)) diasRezados.add(chave);
     notifyListeners();
     await _save();

@@ -9,8 +9,9 @@ import 'devocoes.dart';
 import 'rosario.dart';
 
 /// Tela inicial (esboço v2): Continuar no topo quando há oração em
-/// andamento, Terço de hoje, Rosário completo, Minhas devoções ★,
-/// trocar os mistérios e histórico.
+/// andamento, Terço de hoje (com "Rezar outro terço" e "Rezei fora do
+/// app" no próprio cartão, v1.5.3), Rosário completo, Minhas
+/// devoções ★ e histórico/sequência.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
   @override
@@ -47,6 +48,19 @@ class _HomeScreenState extends State<HomeScreen> {
       domingosPeloTempo: settings.domingosPeloTempo,
     );
     final tempo = tempoLiturgico(hoje);
+    // Domingo seguindo o tempo litúrgico pode parecer "errado" para
+    // quem espera os Gloriosos: o cartão explica em uma linha.
+    final explicacaoDomingo =
+        hoje.weekday == DateTime.sunday && settings.domingosPeloTempo
+        ? switch (tempo) {
+            TempoLiturgico.advento =>
+              'Domingo do Advento: hoje os Gozosos.',
+            TempoLiturgico.natal => 'Domingo do tempo do Natal: hoje os Gozosos.',
+            TempoLiturgico.quaresma =>
+              'Domingo da Quaresma: hoje os Dolorosos.',
+            _ => null,
+          }
+        : null;
     final misterios = Repository.instance.misteriosDoGrupo(grupo);
     final favoritas = [
       for (final id in settings.favoritas)
@@ -175,6 +189,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                 '${misterios.length} mistérios · cerca de 20 min',
                                 style: Theme.of(context).textTheme.bodySmall,
                               ),
+                              if (explicacaoDomingo != null) ...[
+                                const SizedBox(height: 4),
+                                Text(
+                                  explicacaoDomingo,
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
                             ],
                           ),
                         ),
@@ -195,6 +216,23 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                         icon: const Icon(Icons.play_arrow),
                         label: const Text('Começar a rezar'),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: () => _trocarMisterios(grupo),
+                        icon: const Icon(Icons.swap_horiz),
+                        label: const Text('Rezar outro terço'),
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.center,
+                      child: TextButton.icon(
+                        onPressed: () => _marcarForaDoApp(grupo),
+                        icon: const Icon(Icons.check_circle_outline),
+                        label: const Text('Rezei fora do app'),
                       ),
                     ),
                   ],
@@ -263,38 +301,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: 12),
             _gradeDevocoes(cores, grupo, favoritas),
-            const SizedBox(height: 16),
-            Card(
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () => _trocarMisterios(grupo),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Trocar os mistérios',
-                              style: Theme.of(context).textTheme.titleMedium,
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Gozosos · Luminosos\nDolorosos · Gloriosos',
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Icon(Icons.chevron_right, color: cores.textoSecundario),
-                    ],
-                  ),
-                ),
-              ),
-            ),
             const SizedBox(height: 16),
             CartaoSequencia(
               diasSeguidos: settings.sequenciaDias,
@@ -455,8 +461,16 @@ class _HomeScreenState extends State<HomeScreen> {
     await _depoisDeRezar();
   }
 
+  /// "Rezar outro terço": os 4 grupos, marcando o de hoje. Escolhido,
+  /// segue o fluxo normal (folha de modo, TV, Montfort).
   Future<void> _trocarMisterios(String grupoHoje) async {
     final cores = coresDe(context);
+    const diasDoGrupo = {
+      'gozosos': 'segunda e sábado',
+      'luminosos': 'quinta-feira',
+      'dolorosos': 'terça e sexta',
+      'gloriosos': 'quarta e domingo',
+    };
     final escolhido = await showModalBottomSheet<String>(
       context: context,
       builder: (ctx) => Container(
@@ -467,8 +481,13 @@ class _HomeScreenState extends State<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Mistérios marianos',
+              'Rezar outro terço',
               style: Theme.of(ctx).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'O terço de hoje é só uma sugestão — escolha o que quiser rezar.',
+              style: Theme.of(ctx).textTheme.bodySmall,
             ),
             const SizedBox(height: 8),
             for (final g in ['gozosos', 'luminosos', 'dolorosos', 'gloriosos'])
@@ -476,10 +495,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 title: Text('Mistérios ${nomeGrupoPt(g)}'),
                 subtitle: Text(
                   g == grupoHoje
-                      ? 'Terço de hoje'
-                      : '5 mistérios · cerca de 20 min',
+                      ? 'Terço de hoje · ${diasDoGrupo[g]}'
+                      : '5 mistérios · ${diasDoGrupo[g]}',
                 ),
-                trailing: const Icon(Icons.play_circle_fill),
+                trailing: Icon(
+                  g == grupoHoje
+                      ? Icons.check_circle
+                      : Icons.play_circle_fill,
+                ),
                 onTap: () => Navigator.pop(ctx, g),
               ),
           ],
@@ -495,6 +518,177 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     await _depoisDeRezar();
   }
+
+  /// "Rezei fora do app": marca no histórico/sequência uma oração
+  /// rezada sem o app (terço na mão, igreja, rádio...). Só controle.
+  Future<void> _marcarForaDoApp(String grupoHoje) async {
+    final cores = coresDe(context);
+    final opcoes = <_OpcaoManual>[
+      _OpcaoManual(
+        rotulo: 'Mistérios ${nomeGrupoPt(grupoHoje)} (terço de hoje)',
+        devocao: nomeDevocao(TipoTerco.mariano, grupoHoje),
+        tercos: 1,
+      ),
+      for (final g in ['gozosos', 'luminosos', 'dolorosos', 'gloriosos'])
+        if (g != grupoHoje)
+          _OpcaoManual(
+            rotulo: 'Mistérios ${nomeGrupoPt(g)}',
+            devocao: nomeDevocao(TipoTerco.mariano, g),
+            tercos: 1,
+          ),
+      const _OpcaoManual(
+        rotulo: 'Rosário completo (3 terços)',
+        devocao: 'Rosário completo (3 terços)',
+        tercos: 3,
+      ),
+      const _OpcaoManual(
+        rotulo: 'Rosário completo (4 terços)',
+        devocao: 'Rosário completo (4 terços)',
+        tercos: 4,
+      ),
+      for (final d in catalogoDevocoes)
+        if (d.id != 'livre')
+          _OpcaoManual(rotulo: d.nome, devocao: d.nome, tercos: 1),
+    ];
+    var selecionada = opcoes.first;
+    var ontem = false;
+
+    final confirmar = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => Container(
+          color: cores.superficie,
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * 0.88,
+          ),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Rezei fora do app',
+                style: Theme.of(ctx).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Marca no histórico e na sequência, como se tivesse rezado pelo app.',
+                style: Theme.of(ctx).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  ChoiceChip(
+                    label: const Text('Hoje'),
+                    selected: !ontem,
+                    onSelected: (_) => setSheetState(() => ontem = false),
+                  ),
+                  const SizedBox(width: 8),
+                  ChoiceChip(
+                    label: const Text('Ontem'),
+                    selected: ontem,
+                    onSelected: (_) => setSheetState(() => ontem = true),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Flexible(
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final op in opcoes)
+                      ListTile(
+                        dense: true,
+                        leading: Icon(
+                          op == selecionada
+                              ? Icons.radio_button_checked
+                              : Icons.radio_button_unchecked,
+                        ),
+                        title: Text(op.rotulo),
+                        onTap: () => setSheetState(() => selecionada = op),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  icon: const Icon(Icons.check),
+                  label: const Text('Marcar como rezado'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (confirmar != true || !mounted) return;
+
+    final settings = Settings.instance;
+    final dia = ontem
+        ? DateTime.now().subtract(const Duration(days: 1))
+        : DateTime.now();
+    if (settings.jaMarcouManual(devocao: selecionada.devocao, dia: dia)) {
+      final deNovo = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Já marcado'),
+          content: Text(
+            'Você já marcou "${selecionada.devocao}" como rezado fora do app '
+            '${ontem ? 'ontem' : 'hoje'}. Marcar de novo?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Marcar de novo'),
+            ),
+          ],
+        ),
+      );
+      if (deNovo != true || !mounted) return;
+    }
+
+    final messenger = ScaffoldMessenger.of(context);
+    final item = await settings.registrarManual(
+      devocao: selecionada.devocao,
+      dia: dia,
+      tercos: selecionada.tercos,
+    );
+    if (mounted) setState(() {});
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          'Marcado: ${selecionada.devocao} · ${ontem ? 'ontem' : 'hoje'} (fora do app)',
+        ),
+        action: SnackBarAction(
+          label: 'Desfazer',
+          onPressed: () async {
+            await settings.removerHistoricoItem(item);
+            if (mounted) setState(() {});
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Uma opção da folha "Rezei fora do app".
+class _OpcaoManual {
+  final String rotulo;
+  final String devocao; // nome gravado no histórico (igual ao do app)
+  final int tercos;
+  const _OpcaoManual({
+    required this.rotulo,
+    required this.devocao,
+    required this.tercos,
+  });
 }
 
 class _DevocaoTile extends StatelessWidget {

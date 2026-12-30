@@ -43,6 +43,17 @@ ok(T.grupoDoDia(new Date(2026, 11, 17)) === 'luminosos', 'quinta = Luminosos');
 ok(T.grupoDoDia(new Date(2026, 11, 14)) === 'gozosos', 'segunda = Gozosos');
 ok(T.grupoDoDia(new Date(2026, 11, 15)) === 'dolorosos', 'terça = Dolorosos');
 ok(T.grupoDoDia(new Date(2026, 2, 1)) === 'dolorosos', 'domingo Quaresma 2026 = Dolorosos');
+// Natal em domingo (2033): Advento começa 27/11, não 4/12
+ok(T.tempoLiturgico(new Date(2033, 10, 27)) === 'advento', '27/11/2033 = Advento');
+ok(T.tempoLiturgico(new Date(2033, 10, 26)) === 'comum', '26/11/2033 = Tempo Comum');
+ok(T.grupoDoDia(new Date(2033, 10, 27)) === 'gozosos', 'domingo 27/11/2033 = Gozosos');
+// Epifania em domingo (2030): Batismo segunda 7/1, 8/1 já é Tempo Comum
+ok(T.tempoLiturgico(new Date(2030, 0, 7)) === 'natal', '7/1/2030 = Natal (Batismo)');
+ok(T.tempoLiturgico(new Date(2030, 0, 8)) === 'comum', '8/1/2030 = Tempo Comum');
+// Anos normais (regressão)
+ok(T.tempoLiturgico(new Date(2026, 10, 29)) === 'advento', '29/11/2026 = Advento');
+ok(T.tempoLiturgico(new Date(2026, 0, 11)) === 'natal', '11/1/2026 = Natal (Batismo)');
+ok(T.tempoLiturgico(new Date(2026, 0, 12)) === 'comum', '12/1/2026 = Tempo Comum');
 
 // Modo 1: fluxo completo contando passos
 T.escolha.grupo = 'gozosos'; T.escolha.modo = 1;
