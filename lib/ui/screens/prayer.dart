@@ -199,10 +199,11 @@ class _PrayerScreenState extends State<PrayerScreen> {
     );
     _dialogoSairAberto = false;
     if (escolha == 'guardar') {
+      final nav = Navigator.of(context);
       await _controller.sairESalvar();
       await VolumeCanal.setAtivo(false);
       await aplicarWakeLock();
-      await _fecharTela();
+      _fecharTela(nav);
     } else if (escolha == 'encerrar') {
       if (!mounted) return;
       final confirmar = await showDialog<bool>(
@@ -226,10 +227,11 @@ class _PrayerScreenState extends State<PrayerScreen> {
         ),
       );
       if (confirmar == true) {
+        final nav = Navigator.of(context);
         await _controller.encerrarSemConcluir();
         await VolumeCanal.setAtivo(false);
         await aplicarWakeLock();
-        await _fecharTela();
+        _fecharTela(nav);
       }
     }
   }
@@ -269,12 +271,14 @@ class _PrayerScreenState extends State<PrayerScreen> {
   }
 
   /// Sai de verdade (guardar/encerrar): libera o PopScope e faz pop.
-  Future<void> _fecharTela() async {
+  void _fecharTela(NavigatorState nav) {
     if (!mounted) return;
     setState(() => _saindo = true);
-    // Espera o próximo frame aplicar canPop=true antes do pop.
-    await Future<void>.delayed(const Duration(milliseconds: 16));
-    if (mounted) Navigator.pop(context);
+    // Pop no próximo frame, já com canPop=true aplicado.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) nav.pop();
+    });
+    WidgetsBinding.instance.scheduleFrame();
   }
 
   /// Botão Voltar do Android: nunca pop direto (deixava sessão de
