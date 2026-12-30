@@ -201,8 +201,9 @@ class _PrayerScreenState extends State<PrayerScreen> {
     _dialogoSairAberto = false;
     if (escolha == 'guardar') {
       await _controller.sairESalvar();
-      await VolumeCanal.setAtivo(false);
-      await aplicarWakeLock();
+      // Liberar volume/wake lock sem bloquear a saída da tela.
+      VolumeCanal.setAtivo(false);
+      aplicarWakeLock();
       _fecharTela(nav);
     } else if (escolha == 'encerrar') {
       if (!mounted) return;
@@ -228,8 +229,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
       );
       if (confirmar == true) {
         await _controller.encerrarSemConcluir();
-        await VolumeCanal.setAtivo(false);
-        await aplicarWakeLock();
+        VolumeCanal.setAtivo(false);
+        aplicarWakeLock();
         _fecharTela(nav);
       }
     }
