@@ -24,6 +24,7 @@ class PrayerScreen extends StatefulWidget {
 class _PrayerScreenState extends State<PrayerScreen> {
   final _controller = TercoController.instance;
   Timer? _ticker; // atualiza a barra do modo guiado
+  bool _saindo = false; // saída legítima: libera o PopScope
 
   @override
   void initState() {
@@ -163,6 +164,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
     VolumeCanal.setAtivo(false);
     aplicarWakeLock();
     if (mounted) {
+      setState(() => _saindo = true);
       Navigator.pushReplacementNamed(context, '/conclusao');
     }
   }
@@ -196,7 +198,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
       await _controller.sairESalvar();
       await VolumeCanal.setAtivo(false);
       await aplicarWakeLock();
-      if (mounted) Navigator.pop(context);
+      await _fecharTela();
     } else if (escolha == 'encerrar') {
       if (!mounted) return;
       final confirmar = await showDialog<bool>(
@@ -223,7 +225,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
         await _controller.encerrarSemConcluir();
         await VolumeCanal.setAtivo(false);
         await aplicarWakeLock();
-        if (mounted) Navigator.pop(context);
+        await _fecharTela();
       }
     }
   }
@@ -262,11 +264,19 @@ class _PrayerScreenState extends State<PrayerScreen> {
     }
   }
 
+  /// Sai de verdade (guardar/encerrar): libera o PopScope e faz pop.
+  Future<void> _fecharTela() async {
+    if (!mounted) return;
+    setState(() => _saindo = true);
+    await WidgetsBinding.instance.endOfFrame;
+    if (mounted) Navigator.pop(context);
+  }
+
   /// Botão Voltar do Android: nunca pop direto (deixava sessão de
   /// mídia/volume/wake lock zumbis). Abre o mesmo diálogo do X.
   Widget _comVoltar(Widget tela, {VoidCallback? aoVoltar}) {
     return PopScope(
-      canPop: false,
+      canPop: _saindo,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) (aoVoltar ?? _sair)();
       },

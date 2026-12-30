@@ -135,7 +135,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.textContaining('MEDITAÇÃO DE MONTFORT · PAI-NOSSO'),
         findsOneWidget);
-    expect(find.textContaining('Fruto:'), findsOneWidget);
+    expect(find.textContaining('Fruto:', findRichText: true), findsOneWidget);
     await c.sairESalvar();
   });
 
@@ -155,7 +155,7 @@ void main() {
     await tester.pumpWidget(app(const PrayerScreen()));
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.byType(ImagemMisterio), findsOneWidget);
-    expect(find.textContaining('Fruto:'), findsOneWidget);
+    expect(find.textContaining('Fruto:', findRichText: true), findsOneWidget);
     c.trocarModo(ModoOracao.volume);
     await c.sairESalvar();
   });
