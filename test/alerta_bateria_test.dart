@@ -16,6 +16,7 @@ void main() {
   const canal = MethodChannel('santo_terco/volume');
   var isenta = false;
   var pedidos = 0;
+  var modoTeste = ModoOracao.volume;
 
   setUp(() async {
     modoTeste = ModoOracao.volume;
@@ -44,8 +45,6 @@ void main() {
           }
         });
   });
-
-  var modoTeste = ModoOracao.volume;
 
   Future<void> abrir(WidgetTester tester) async {
     await tester.pumpWidget(

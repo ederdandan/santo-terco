@@ -128,6 +128,7 @@ Future<void> comecarOracao(
         : settings.modoDaDevocao(devocaoId);
   }
   if (modo == null) {
+    if (!context.mounted) return;
     modo = await showModalBottomSheet<ModoOracao>(
       context: context,
       isScrollControlled: true,
