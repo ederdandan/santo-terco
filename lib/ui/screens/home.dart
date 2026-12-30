@@ -10,7 +10,7 @@ import 'rosario.dart';
 
 /// Tela inicial (esboço v2): Continuar no topo quando há oração em
 /// andamento, Terço de hoje (com "Rezar outro terço" e "Rezei fora do
-/// app" no próprio cartão, v1.5.3), Rosário completo, Minhas
+/// app" no próprio cartão), Rosário completo, Minhas
 /// devoções ★ e histórico/sequência.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -473,10 +473,12 @@ class _HomeScreenState extends State<HomeScreen> {
     };
     final escolhido = await showModalBottomSheet<String>(
       context: context,
-      builder: (ctx) => Container(
+      isScrollControlled: true,
+      builder: (ctx) => Material(
         color: cores.superficie,
-        padding: const EdgeInsets.all(20),
-        child: Column(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -505,7 +507,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 onTap: () => Navigator.pop(ctx, g),
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -557,13 +560,14 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       isScrollControlled: true,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => Container(
+        builder: (ctx, setSheetState) => Material(
           color: cores.superficie,
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(ctx).height * 0.88,
-          ),
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-          child: Column(
+          child: Container(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(ctx).height * 0.88,
+            ),
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -620,7 +624,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   label: const Text('Marcar como rezado'),
                 ),
               ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

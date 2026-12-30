@@ -1093,7 +1093,7 @@ class HistoricoItem {
   final String devocao;
   final int duracaoSegundos; // 0 quando manual (sem duração inventada)
   final int tercos; // Rosário completo vale 3 ou 4
-  final bool manual; // marcado à mão: rezou fora do app (v1.5.3)
+  final bool manual; // marcado à mão: rezou fora do app
   HistoricoItem({
     required this.data,
     required this.devocao,
@@ -1113,7 +1113,7 @@ class HistoricoItem {
     devocao: j['devocao'] as String,
     duracaoSegundos: (j['duracaoSegundos'] as num?)?.toInt() ?? 0,
     tercos: (j['tercos'] as num?)?.toInt() ?? 1,
-    // JSON antigo (antes da v1.5.3) não tem o campo: não é manual.
+    // JSON antigo (anterior) não tem o campo: não é manual.
     manual: j['manual'] as bool? ?? false,
   );
 }
@@ -1320,7 +1320,7 @@ class Settings extends ChangeNotifier {
     );
   }
 
-  /// Marca que rezou fora do app (v1.5.3): entra no histórico, conta
+  /// Marca que rezou fora do app: entra no histórico, conta
   /// para a sequência e para o total igual a uma conclusão pelo app,
   /// sem duração inventada. [dia] é hoje ou ontem.
   Future<HistoricoItem> registrarManual({

@@ -168,7 +168,8 @@ void main() {
       expect(find.text('Ontem'), findsOneWidget);
       expect(find.textContaining('(terço de hoje)'), findsOneWidget);
       await tester.tap(find.text('Marcar como rezado'));
-      await tester.pump(const Duration(milliseconds: 600));
+      // Espera a folha fechar e o snackbar entrar (animação completa).
+      await tester.pumpAndSettle();
     }
 
     await abrirFolhaEMarcar();
@@ -179,7 +180,7 @@ void main() {
 
     // Desfazer pelo snackbar apaga a marcação.
     await tester.tap(find.text('Desfazer'));
-    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pumpAndSettle();
     expect(Settings.instance.historico, isEmpty);
     expect(Settings.instance.totalTercos, 0);
 
