@@ -173,6 +173,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
   Future<void> _sair() async {
     if (_dialogoSairAberto || _saindo) return;
     _dialogoSairAberto = true;
+    final nav = Navigator.of(context);
     final escolha = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -199,7 +200,6 @@ class _PrayerScreenState extends State<PrayerScreen> {
     );
     _dialogoSairAberto = false;
     if (escolha == 'guardar') {
-      final nav = Navigator.of(context);
       await _controller.sairESalvar();
       await VolumeCanal.setAtivo(false);
       await aplicarWakeLock();
@@ -227,7 +227,6 @@ class _PrayerScreenState extends State<PrayerScreen> {
         ),
       );
       if (confirmar == true) {
-        final nav = Navigator.of(context);
         await _controller.encerrarSemConcluir();
         await VolumeCanal.setAtivo(false);
         await aplicarWakeLock();
