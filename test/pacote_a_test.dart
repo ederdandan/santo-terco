@@ -115,6 +115,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sair e guardar'));
     await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Sair da oração?'), findsNothing);
     expect(find.text('abrir oração'), findsOneWidget);
     expect(c.ativo, isFalse);
   });

@@ -25,6 +25,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
   final _controller = TercoController.instance;
   Timer? _ticker; // atualiza a barra do modo guiado
   bool _saindo = false; // saída legítima: libera o PopScope
+  bool _dialogoSairAberto = false; // Voltar repetido não empilha diálogos
 
   @override
   void initState() {
@@ -170,6 +171,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
   }
 
   Future<void> _sair() async {
+    if (_dialogoSairAberto || _saindo) return;
+    _dialogoSairAberto = true;
     final escolha = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -194,6 +197,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
         ],
       ),
     );
+    _dialogoSairAberto = false;
     if (escolha == 'guardar') {
       await _controller.sairESalvar();
       await VolumeCanal.setAtivo(false);
