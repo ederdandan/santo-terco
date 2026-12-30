@@ -268,7 +268,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
   Future<void> _fecharTela() async {
     if (!mounted) return;
     setState(() => _saindo = true);
-    await WidgetsBinding.instance.endOfFrame;
+    // Espera o próximo frame aplicar canPop=true antes do pop.
+    await Future<void>.delayed(const Duration(milliseconds: 16));
     if (mounted) Navigator.pop(context);
   }
 
