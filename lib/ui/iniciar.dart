@@ -19,26 +19,27 @@ Future<void> prepararTelaApagada(BuildContext context, ModoOracao modo) async {
     try {
       final status = await Permission.notification.status;
       if (status.isDenied) {
-        await settings.update(() => settings.notificacaoPedida = true);
         await Permission.notification.request();
+        // Só marca depois de o pedido ter sido feito de verdade.
+        await settings.update(() => settings.notificacaoPedida = true);
       } else if (status.isGranted) {
         await settings.update(() => settings.notificacaoPedida = true);
       }
     } catch (_) {}
   }
-  // Alerta de isenção de bateria: só na primeira oração que a pessoa
-  // começa (e só no modo volume, que é quem precisa dele), tenha ela
-  // aceitado ou recusado. Depois, só pelos Ajustes.
-  final primeiraOracao = !settings.alertaBateriaMostrado;
-  if (primeiraOracao) {
-    await settings.update(() => settings.alertaBateriaMostrado = true);
-  }
-  if (!primeiraOracao || modo != ModoOracao.volume) return;
+  // Alerta de isenção de bateria: só na primeira oração em modo
+  // volume (quem estreia no toque/guiado não queima a marca e vê o
+  // alerta quando for ao volume), tenha aceitado ou recusado.
+  // Depois, só pelos Ajustes.
+  if (settings.alertaBateriaMostrado || modo != ModoOracao.volume) return;
   try {
     if (await VolumeCanal.bateriaIsenta()) return;
   } catch (_) {
     return;
   }
+  if (!context.mounted) return;
+  // Marca só agora, com o alerta prestes a ser exibido.
+  await settings.update(() => settings.alertaBateriaMostrado = true);
   if (!context.mounted) return;
   final permitir = await showDialog<bool>(
     context: context,
@@ -84,6 +85,42 @@ Future<void> comecarOracao(
   ModoOracao? modoFixo,
 }) async {
   final settings = Settings.instance;
+  // Começar oração nova com progresso guardado apaga o "Continuar":
+  // avisar e pedir confirmação em vez de apagar em silêncio.
+  if (continuarDe == null) {
+    final guardado = await TercoController.progressoSalvo();
+    if (guardado != null) {
+      if (!context.mounted) return;
+      final onde = descricaoOndeParou(
+        TipoTerco.values[guardado['tipo'] as int],
+        guardado['grupo'] as String,
+        guardado['indice'] as int,
+        livreTotal: guardado['livreTotal'] as int? ?? 50,
+      );
+      final comecarNova = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Há uma oração guardada'),
+          content: Text(
+            'Você parou em: $onde.\n\n'
+            'Começar uma oração nova apaga esse progresso guardado. '
+            'Para continuar de onde parou, volte e toque em Continuar.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Voltar'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Começar nova'),
+            ),
+          ],
+        ),
+      );
+      if (comecarNova != true || !context.mounted) return;
+    }
+  }
   ModoOracao? modo = modoFixo;
   if (modo == null && direto) {
     modo = devocaoId == null

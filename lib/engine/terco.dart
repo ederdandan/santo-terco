@@ -603,6 +603,9 @@ List<Passo> gerarPassosSaoJose() {
 /// Sinal + oração inicial; 7 grupos (Sete Dores) de conta grande + 7 contas
 /// pequenas; 3 vezes a invocação grande; oração final e Sinal.
 List<Passo> gerarPassosLagrimas() {
+  // Pintura do acervo para cada dor (chave curta de imagem: não é um
+  // mistério mariano, então a tela segue sendo a da devoção).
+  const pinturas = ['goz_4', 'goz_3', 'goz_5', 'dol_4', 'dol_5', 'dol_5', 'dol_5'];
   const dores = [
     '1ª Dor — A profecia de Simeão',
     '2ª Dor — A fuga para o Egito',
@@ -637,7 +640,7 @@ List<Passo> gerarPassosLagrimas() {
         secao: d,
         totalSecoes: 7,
         oracaoId: 'lagrimas_grande',
-        misterioId: 'dolorosos_6',
+        misterioId: pinturas[d - 1],
         feedback: 'sino',
         tituloExtra: dores[d - 1],
       ),
@@ -652,7 +655,7 @@ List<Passo> gerarPassosLagrimas() {
           secao: d,
           totalSecoes: 7,
           oracaoId: 'lagrimas_pequena',
-          misterioId: 'dolorosos_6',
+          misterioId: pinturas[d - 1],
           feedback: c == 4 ? 'curto_duplo' : 'curto',
         ),
       );
@@ -1132,7 +1135,6 @@ class Settings extends ChangeNotifier {
   bool domingosPeloTempo = true;
   int tema = 0; // 0 Pergaminho, 1 Azul Mariano, 2 Noite
   int tamanhoTexto = 1; // 0 pequeno, 1 normal, 2 grande
-  bool imagensPropriasSubstituem = false;
   bool incluirMinhasImagens = false; // fotos do usuário na rotação
   bool meditacaoMontfort = true; // ponto de meditação em cada conta
   bool mostrarPinturas = true; // pinturas durante a oração
@@ -1147,45 +1149,81 @@ class Settings extends ChangeNotifier {
 
   SharedPreferences? _prefs;
 
+  /// Histórico/dias salvos não puderam ser lidos (corrompido ou de
+  /// versão futura): o _save NÃO grava por cima, para não apagar o
+  /// registro real com lista vazia ao mexer em qualquer ajuste.
+  bool _historicoIlegivel = false;
+
   Future<void> load() async {
     _prefs = await SharedPreferences.getInstance();
     final p = _prefs!;
-    modoPadrao = ModoOracao.values[p.getInt('modoPadrao') ?? 0];
-    vibracao = p.getBool('vibracao') ?? true;
-    sons = p.getBool('sons') ?? true;
-    ritmoSegundos = p.getInt('ritmoSegundos') ?? 18;
-    velocidadeNaracao = p.getDouble('velocidadeNaracao') ?? 1.0;
-    narracao = p.getBool('narracao') ?? false;
-    domingosPeloTempo = p.getBool('domingosPeloTempo') ?? true;
-    tema = p.getInt('tema') ?? 0;
-    tamanhoTexto = p.getInt('tamanhoTexto') ?? 1;
-    imagensPropriasSubstituem = p.getBool('imagensPropriasSubstituem') ?? false;
-    incluirMinhasImagens = p.getBool('incluirMinhasImagens') ?? false;
-    meditacaoMontfort = p.getBool('meditacaoMontfort') ?? true;
-    mostrarPinturas = p.getBool('mostrarPinturas') ?? true;
-    lerMeditacaoGuiado = p.getBool('lerMeditacaoGuiado') ?? false;
-    alertaBateriaMostrado = p.getBool('alertaBateriaMostrado') ?? false;
-    notificacaoPedida = p.getBool('notificacaoPedida') ?? false;
-    tercoLivreN = p.getInt('tercoLivreN') ?? 50;
-    favoritas =
-        p.getStringList('favoritas') ??
-        ['misericordia', 'sao_miguel', 'sao_jose'];
-    final modos = p.getString('modosPorDevocao');
-    if (modos != null) {
+    // Leitura defensiva: tipo errado ou índice fora da faixa (dado
+    // corrompido/versão futura) cai no padrão, nunca estoura a abertura.
+    int inteiro(String chave, int padrao, int min, int max) {
+      final v = p.get(chave);
+      if (v is! num) return padrao;
+      return v.toInt().clamp(min, max);
+    }
+
+    bool booleano(String chave, bool padrao) {
+      final v = p.get(chave);
+      return v is bool ? v : padrao;
+    }
+
+    modoPadrao =
+        ModoOracao.values[inteiro('modoPadrao', 0, 0, ModoOracao.values.length - 1)];
+    vibracao = booleano('vibracao', true);
+    sons = booleano('sons', true);
+    ritmoSegundos = inteiro('ritmoSegundos', 18, 8, 40);
+    final vel = p.get('velocidadeNaracao');
+    velocidadeNaracao = vel is num ? vel.toDouble().clamp(0.5, 2.0) : 1.0;
+    narracao = booleano('narracao', false);
+    domingosPeloTempo = booleano('domingosPeloTempo', true);
+    tema = inteiro('tema', 0, 0, 2);
+    tamanhoTexto = inteiro('tamanhoTexto', 1, 0, 2);
+    incluirMinhasImagens = booleano('incluirMinhasImagens', false);
+    meditacaoMontfort = booleano('meditacaoMontfort', true);
+    mostrarPinturas = booleano('mostrarPinturas', true);
+    lerMeditacaoGuiado = booleano('lerMeditacaoGuiado', false);
+    alertaBateriaMostrado = booleano('alertaBateriaMostrado', false);
+    notificacaoPedida = booleano('notificacaoPedida', false);
+    tercoLivreN = inteiro('tercoLivreN', 50, 1, 500);
+    final fav = p.get('favoritas');
+    favoritas = fav is List
+        ? fav.whereType<String>().toList()
+        : ['misericordia', 'sao_miguel', 'sao_jose'];
+    final modos = p.get('modosPorDevocao');
+    if (modos is String) {
       try {
         modosPorDevocao = (jsonDecode(modos) as Map<String, dynamic>).map(
-          (k, v) => MapEntry(k, (v as num).toInt()),
+          (k, v) => MapEntry(
+            k,
+            v is num
+                ? v.toInt().clamp(0, ModoOracao.values.length - 1)
+                : 0,
+          ),
         );
       } catch (_) {}
     }
-    diasRezados = p.getStringList('diasRezados') ?? [];
-    final hist = p.getString('historico');
-    if (hist != null) {
+    final dias = p.get('diasRezados');
+    diasRezados = dias is List
+        ? dias
+              .whereType<String>()
+              .where((s) => DateTime.tryParse(s) != null)
+              .toList()
+        : [];
+    final hist = p.get('historico');
+    _historicoIlegivel = false;
+    if (hist is String) {
       try {
         historico = (jsonDecode(hist) as List)
             .map((e) => HistoricoItem.fromJson(e as Map<String, dynamic>))
             .toList();
-      } catch (_) {}
+      } catch (_) {
+        _historicoIlegivel = true;
+      }
+    } else if (hist != null) {
+      _historicoIlegivel = true;
     }
     notifyListeners();
   }
@@ -1202,7 +1240,6 @@ class Settings extends ChangeNotifier {
     await p.setBool('domingosPeloTempo', domingosPeloTempo);
     await p.setInt('tema', tema);
     await p.setInt('tamanhoTexto', tamanhoTexto);
-    await p.setBool('imagensPropriasSubstituem', imagensPropriasSubstituem);
     await p.setBool('incluirMinhasImagens', incluirMinhasImagens);
     await p.setBool('meditacaoMontfort', meditacaoMontfort);
     await p.setBool('mostrarPinturas', mostrarPinturas);
@@ -1212,11 +1249,15 @@ class Settings extends ChangeNotifier {
     await p.setInt('tercoLivreN', tercoLivreN);
     await p.setStringList('favoritas', favoritas);
     await p.setString('modosPorDevocao', jsonEncode(modosPorDevocao));
-    await p.setStringList('diasRezados', diasRezados);
-    await p.setString(
-      'historico',
-      jsonEncode(historico.map((e) => e.toJson()).toList()),
-    );
+    // Histórico ilegível na carga: preserva o que está gravado em vez
+    // de sobrescrever com vazio (ver _historicoIlegivel).
+    if (!_historicoIlegivel) {
+      await p.setStringList('diasRezados', diasRezados);
+      await p.setString(
+        'historico',
+        jsonEncode(historico.map((e) => e.toJson()).toList()),
+      );
+    }
   }
 
   Future<void> update(void Function() fn) async {
@@ -1229,11 +1270,13 @@ class Settings extends ChangeNotifier {
     if (diasRezados.isEmpty) return 0;
     final dias =
         diasRezados
-            .map((s) => DateTime.parse(s))
+            .map((s) => DateTime.tryParse(s))
+            .whereType<DateTime>()
             .map((d) => DateTime(d.year, d.month, d.day))
             .toSet()
             .toList()
           ..sort();
+    if (dias.isEmpty) return 0;
     var seq = 1;
     for (var i = dias.length - 1; i > 0; i--) {
       if (dias[i].difference(dias[i - 1]).inDays == 1) {
@@ -1589,12 +1632,28 @@ class TercoController extends ChangeNotifier {
     onPasso?.call(passoAtual);
   }
 
+  /// Troca de modo no meio da oração: entrar no guiado agenda o timer
+  /// (senão o app fica parado esperando avanço que nunca vem) e sair
+  /// do guiado cancela (senão continua avançando sozinho no volume/toque).
+  void trocarModo(ModoOracao novo) {
+    if (novo == modo) return;
+    modo = novo;
+    if (novo == ModoOracao.guiado) {
+      pausado = false;
+      _inicioPasso = DateTime.now();
+      _agendarGuiado();
+    } else {
+      _timerGuiado?.cancel();
+    }
+    notifyListeners();
+  }
+
   void _agendarGuiado() {
     _timerGuiado?.cancel();
-    if (pausado || aguardandoTransicao) return;
+    if (modo != ModoOracao.guiado || pausado || aguardandoTransicao) return;
     final segundos = Settings.instance.ritmoSegundos;
     _timerGuiado = Timer(Duration(seconds: segundos), () {
-      if (ativo && !pausado) avancar();
+      if (ativo && !pausado && modo == ModoOracao.guiado) avancar();
     });
   }
 
@@ -1674,7 +1733,9 @@ class TercoController extends ChangeNotifier {
     );
   }
 
-  /// Progresso salvo há menos de 24 h, se houver.
+  /// Progresso salvo há menos de 24 h, se houver e estiver íntegro.
+  /// Valida tipo/modo/grupo/índice: progresso corrompido ou de versão
+  /// futura é ignorado (a home faz cast direto nesses campos).
   static Future<Map<String, dynamic>?> progressoSalvo() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('progresso');
@@ -1683,7 +1744,45 @@ class TercoController extends ChangeNotifier {
       final m = jsonDecode(raw) as Map<String, dynamic>;
       final inicio = DateTime.parse(m['inicio'] as String);
       if (DateTime.now().difference(inicio).inHours >= 24) return null;
-      return m;
+      final tipo = m['tipo'];
+      final modo = m['modo'];
+      final grupo = m['grupo'];
+      final indice = m['indice'];
+      if (tipo is! num ||
+          tipo.toInt() < 0 ||
+          tipo.toInt() >= TipoTerco.values.length) {
+        return null;
+      }
+      if (modo is! num ||
+          modo.toInt() < 0 ||
+          modo.toInt() >= ModoOracao.values.length) {
+        return null;
+      }
+      if (grupo is! String ||
+          !const {'gozosos', 'luminosos', 'dolorosos', 'gloriosos'}
+              .contains(grupo)) {
+        return null;
+      }
+      final livreTotal = m['livreTotal'] is num
+          ? (m['livreTotal'] as num).toInt().clamp(1, 500)
+          : 50;
+      final total = gerarPassos(
+        TipoTerco.values[tipo.toInt()],
+        grupo,
+        livreTotal: livreTotal,
+      ).length;
+      if (indice is! num || indice.toInt() < 0 || indice.toInt() >= total) {
+        return null;
+      }
+      return {
+        'tipo': tipo.toInt(),
+        'modo': modo.toInt(),
+        'grupo': grupo,
+        'indice': indice.toInt(),
+        'total': total,
+        'inicio': m['inicio'],
+        'livreTotal': livreTotal,
+      };
     } catch (_) {
       return null;
     }

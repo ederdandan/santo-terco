@@ -57,7 +57,8 @@ class Repository {
   }
 
   /// Todas as imagens que vêm com o app (galeria, seção "Imagens do app"):
-  /// as 60 dos mistérios + Divina Misericórdia + devoções novas.
+  /// 207 no total — 200 dos mistérios (10 por mistério) + Divina
+  /// Misericórdia + São Miguel (3) + Santa Teresinha (3).
   /// Estas imagens NUNCA podem ser deletadas pelo usuário.
   List<ImagemInfo> get imagensDoApp {
     final todas = <ImagemInfo>[];

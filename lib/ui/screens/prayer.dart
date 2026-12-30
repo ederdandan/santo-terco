@@ -234,10 +234,11 @@ class _PrayerScreenState extends State<PrayerScreen> {
       context: context,
       builder: (ctx) {
         final cores = coresDe(ctx);
-        return Container(
+        return Material(
           color: cores.superficie,
-          padding: const EdgeInsets.all(20),
-          child: Column(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               for (final m in modos)
@@ -248,15 +249,29 @@ class _PrayerScreenState extends State<PrayerScreen> {
                       : null,
                   onTap: () => Navigator.pop(ctx, m),
                 ),
-            ],
+              ],
+            ),
           ),
         );
       },
     );
     if (escolhido != null) {
-      setState(() => _controller.modo = escolhido);
+      // trocarModo agenda/cancela o timer do guiado de verdade.
+      setState(() => _controller.trocarModo(escolhido));
       aplicarWakeLock();
     }
+  }
+
+  /// Botão Voltar do Android: nunca pop direto (deixava sessão de
+  /// mídia/volume/wake lock zumbis). Abre o mesmo diálogo do X.
+  Widget _comVoltar(Widget tela, {VoidCallback? aoVoltar}) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) (aoVoltar ?? _sair)();
+      },
+      child: tela,
+    );
   }
 
   @override
@@ -273,8 +288,10 @@ class _PrayerScreenState extends State<PrayerScreen> {
         ),
       );
     }
-    if (c.tv) return ModoTvView(onSair: _sairModoTv);
-    if (c.bolso) return _buildBolso(cores);
+    if (c.tv) {
+      return _comVoltar(ModoTvView(onSair: _sairModoTv), aoVoltar: _sairModoTv);
+    }
+    if (c.bolso) return _comVoltar(_buildBolso(cores));
     final passo = c.passoAtual;
     final repo = Repository.instance;
     final oracao = repo.oracoes[passo.oracaoId];
@@ -283,7 +300,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
         : repo.misterioPorId(passo.misterioId!);
     final ehGuiado = c.modo == ModoOracao.guiado;
 
-    return Scaffold(
+    return _comVoltar(Scaffold(
       body: SafeArea(
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -347,7 +364,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
           ),
         ),
       ),
-    );
+    ));
   }
 
   Widget _topo(AppCores cores, misterio) {
@@ -468,7 +485,13 @@ class _PrayerScreenState extends State<PrayerScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
+        // Ponto de Montfort do Pai-Nosso da dezena (a TV e o site já
+        // mostravam; o app pulava justamente no anúncio).
+        _cartaoMeditacao(cores, passo),
+        if (Settings.instance.meditacaoMontfort &&
+            Repository.instance.meditacaoPara(passo, _controller.tipo) != null)
+          const SizedBox(height: 16),
         Text('PAI-NOSSO', style: Theme.of(context).textTheme.labelLarge),
         const SizedBox(height: 6),
         Text(
@@ -537,6 +560,35 @@ class _PrayerScreenState extends State<PrayerScreen> {
     );
   }
 
+  /// "Minhas imagens na oração": na conta 5 de cada dezena, uma imagem
+  /// do usuário entra na rotação no lugar da pintura (girando entre as
+  /// dele a cada dezena). Null quando desligado ou sem imagens dele.
+  ImagemUsuario? _minhaImagemDaConta(Passo passo) {
+    if (!Settings.instance.mostrarPinturas ||
+        !Settings.instance.incluirMinhasImagens ||
+        passo.conta != 5) {
+      return null;
+    }
+    final minhas = GaleriaStore.instance.minhas;
+    if (minhas.isEmpty) return null;
+    final dezena = passo.dezena > 0 ? passo.dezena : passo.secao;
+    return minhas[(dezena - 1).clamp(0, 999) % minhas.length];
+  }
+
+  Widget _imagemDoUsuario(ImagemUsuario minha, {double altura = 250}) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: Image.file(
+        File(minha.caminho),
+        height: altura,
+        width: double.infinity,
+        fit: BoxFit.cover,
+        cacheWidth: 900,
+        errorBuilder: (_, _, _) => SizedBox(height: altura),
+      ),
+    );
+  }
+
   Widget _conteudoAveMaria(AppCores cores, passo, misterio, oracao) {
     final repo = Repository.instance;
     final imagens = repo.imagensDe(misterio.id);
@@ -546,10 +598,14 @@ class _PrayerScreenState extends State<PrayerScreen> {
         ? ''
         : misterio.frases[idxImg % misterio.frases.length];
     final comPintura = Settings.instance.mostrarPinturas;
+    final minha = _minhaImagemDaConta(passo);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (comPintura) ...[
+        if (minha != null) ...[
+          _imagemDoUsuario(minha),
+          const SizedBox(height: 16),
+        ] else if (comPintura) ...[
           ImagemMisterio(
             imagem: img,
             tituloObra: misterio.titulo,
@@ -650,28 +706,12 @@ class _PrayerScreenState extends State<PrayerScreen> {
         (misterio == null && passo.misterioId != null && passo.secao > 0)
         ? c.imagemAtual()
         : null;
-    final minhas = GaleriaStore.instance.minhas;
-    final mostrarMinha =
-        Settings.instance.mostrarPinturas &&
-        Settings.instance.incluirMinhasImagens &&
-        minhas.isNotEmpty &&
-        passo.conta == 5;
+    final minha = _minhaImagemDaConta(passo);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (mostrarMinha) ...[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Image.file(
-              File(
-                minhas[(passo.secao - 1).clamp(0, 999) % minhas.length].caminho,
-              ),
-              height: 250,
-              width: double.infinity,
-              fit: BoxFit.cover,
-              cacheWidth: 900,
-            ),
-          ),
+        if (minha != null) ...[
+          _imagemDoUsuario(minha),
           const SizedBox(height: 16),
         ] else if (imgDevocao != null && Settings.instance.mostrarPinturas) ...[
           ImagemMisterio(
@@ -831,9 +871,36 @@ class _PrayerScreenState extends State<PrayerScreen> {
     final partes = texto.split('. ');
     final destaque = partes.isNotEmpty ? '${partes.first}.' : texto;
     final restoTexto = partes.length > 1 ? partes.sublist(1).join('. ') : '';
+    final minha = _minhaImagemDaConta(passo);
+    final imgGuiado = Settings.instance.mostrarPinturas
+        ? c.imagemAtual()
+        : null;
+    final ehAnuncio =
+        misterio != null &&
+        passo.fase == 'dezena' &&
+        passo.oracaoId == 'pai_nosso';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Pintura também no guiado (uma por Ave-Maria, como nos outros
+        // modos); na conta 5 entra a imagem do usuário, se ligado.
+        if (minha != null) ...[
+          _imagemDoUsuario(minha, altura: 220),
+          const SizedBox(height: 16),
+        ] else if (imgGuiado != null) ...[
+          ImagemMisterio(
+            imagem: imgGuiado,
+            tituloObra: misterio?.titulo ?? nomeDevocao(c.tipo, c.grupo),
+            indiceImagem: c.indiceImagemAtual(),
+            totalImagens: passo.misterioId == null
+                ? 1
+                : Repository.instance.imagensDe(passo.misterioId!).length,
+            cores: cores,
+            altura: 220,
+            onTap: () => Navigator.pushNamed(context, '/imagem'),
+          ),
+          const SizedBox(height: 16),
+        ],
         if (misterio != null)
           Card(
             child: Padding(
@@ -873,6 +940,33 @@ class _PrayerScreenState extends State<PrayerScreen> {
               ),
             ),
           ),
+        // Anúncio do mistério no guiado: meditação e fruto, como no
+        // anúncio dos outros modos.
+        if (ehAnuncio) ...[
+          const SizedBox(height: 12),
+          Text(
+            misterio.meditacao,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyLarge?.copyWith(fontStyle: FontStyle.italic),
+          ),
+          const SizedBox(height: 8),
+          RichText(
+            text: TextSpan(
+              style: Theme.of(context).textTheme.bodyMedium,
+              children: [
+                TextSpan(
+                  text: 'Fruto: ',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: cores.texto,
+                  ),
+                ),
+                TextSpan(text: misterio.fruto),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 24),
         Center(
           child: RichText(

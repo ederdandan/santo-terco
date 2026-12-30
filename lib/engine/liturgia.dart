@@ -31,6 +31,25 @@ bool _entre(DateTime d, DateTime inicio, DateTime fim) {
 
 enum TempoLiturgico { comum, quaresma, advento, natal, pascoa, triduo }
 
+/// Nome completo para o selo da tela inicial ("Tempo Comum", nunca
+/// "Tempo Tempo Comum"; "Tempo do Advento", "Tempo da Quaresma"...).
+String nomeTempoCompleto(TempoLiturgico t) {
+  switch (t) {
+    case TempoLiturgico.quaresma:
+      return 'Tempo da Quaresma';
+    case TempoLiturgico.advento:
+      return 'Tempo do Advento';
+    case TempoLiturgico.natal:
+      return 'Tempo do Natal';
+    case TempoLiturgico.pascoa:
+      return 'Tempo da Páscoa';
+    case TempoLiturgico.triduo:
+      return 'Tríduo Pascal';
+    case TempoLiturgico.comum:
+      return 'Tempo Comum';
+  }
+}
+
 String nomeTempo(TempoLiturgico t) {
   switch (t) {
     case TempoLiturgico.quaresma:

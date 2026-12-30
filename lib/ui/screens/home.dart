@@ -116,7 +116,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   cores: cores,
                 ),
                 _Badge(
-                  texto: 'Tempo ${nomeTempo(tempo)}',
+                  texto: nomeTempoCompleto(tempo),
                   preenchido: false,
                   cores: cores,
                 ),

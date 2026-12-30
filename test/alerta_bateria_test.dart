@@ -18,9 +18,12 @@ void main() {
   var pedidos = 0;
 
   setUp(() async {
+    modoTeste = ModoOracao.volume;
     isenta = false;
     pedidos = 0;
     SharedPreferences.setMockInitialValues({});
+    Settings.instance.alertaBateriaMostrado = false;
+    Settings.instance.notificacaoPedida = false;
     await Settings.instance.load();
     // Notificação já concedida, para o teste focar no alerta de bateria.
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -42,6 +45,8 @@ void main() {
         });
   });
 
+  var modoTeste = ModoOracao.volume;
+
   Future<void> abrir(WidgetTester tester) async {
     await tester.pumpWidget(
       CoresScope(
@@ -52,7 +57,7 @@ void main() {
             body: Builder(
               builder: (ctx) => TextButton(
                 onPressed: () =>
-                    prepararTelaApagada(ctx, ModoOracao.volume),
+                    prepararTelaApagada(ctx, modoTeste),
                 child: const Text('começar'),
               ),
             ),
@@ -133,5 +138,24 @@ void main() {
     await tester.tap(find.text('Rezar com a tela apagada'));
     await tester.pump(const Duration(milliseconds: 100));
     expect(pedidos, 1);
+  });
+
+  testWidgets('estreia no toque/guiado não queima; volume depois mostra',
+      (tester) async {
+    await abrir(tester);
+    modoTeste = ModoOracao.toque;
+    await comecar(tester);
+    expect(find.text('Rezar com a tela apagada'), findsNothing);
+    modoTeste = ModoOracao.guiado;
+    await comecar(tester);
+    expect(find.text('Rezar com a tela apagada'), findsNothing);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('alertaBateriaMostrado'), isNot(isTrue));
+
+    modoTeste = ModoOracao.volume;
+    await comecar(tester);
+    expect(find.text('Rezar com a tela apagada'), findsOneWidget);
+    await tester.tap(find.text('Agora não'));
+    await tester.pumpAndSettle();
   });
 }
