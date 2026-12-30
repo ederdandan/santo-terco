@@ -297,11 +297,15 @@ class _PrayerScreenState extends State<PrayerScreen> {
     final cores = coresDe(context);
     final c = _controller;
     if (!c.ativo || c.passos.isEmpty) {
-      return Scaffold(
-        body: Center(
-          child: Text(
-            'Nenhum terço em andamento.',
-            style: TextStyle(color: cores.texto),
+      // PopScope também aqui: sairESalvar desativa antes do pop, e sem
+      // o PopScope na árvore o canPop=true da saída não se aplica.
+      return _comVoltar(
+        Scaffold(
+          body: Center(
+            child: Text(
+              'Nenhum terço em andamento.',
+              style: TextStyle(color: cores.texto),
+            ),
           ),
         ),
       );
